@@ -204,19 +204,22 @@ async function checkDemoSampleRoute(smoke) {
   try {
     response = await smoke.fetch(new URL("/demo/payables/invoices", baseUrl));
   } catch (error) {
-    return smoke.record("FAIL", "demo-sample-route", `request failed: ${error.message}`);
+    return smoke.record("FAIL", "invoice-entry", `request failed: ${error.message}`);
   }
   if (response.status !== 200)
     return smoke.record(
       "FAIL",
-      "demo-sample-route",
+      "invoice-entry",
       `expected 200, got ${response.status}`,
     );
   const html = await smoke.text(response);
   if (!/text\/html/.test(response.headers.get("content-type") || ""))
-    return smoke.record("FAIL", "demo-sample-route", "response is not HTML");
-  // The label renders client-side; search the document and its reachable JS
-  // chunks for the known sample-boundary marker.
+    return smoke.record("FAIL", "invoice-entry", "response is not HTML");
+  // Production entry (29 November 2026): the hosted session build turns the
+  // public /demo/payables/* deep links into the authenticated company
+  // workflow at /workspace/payables/*. The served assets must therefore NOT
+  // carry the browser-only labelled sample-store marker anymore; search the
+  // document and its reachable JS chunks and fail if the sample store ships.
   const seen = new Set();
   let queue = extractScriptSources(html, response.url || baseUrl.toString());
   let found = html.includes(smoke.config.sampleMarker);
@@ -237,16 +240,16 @@ async function checkDemoSampleRoute(smoke) {
     }
     queue = next;
   }
-  if (found)
+  if (!found)
     return smoke.record(
       "PASS",
-      "demo-sample-route",
-      "200 HTML and the labelled sample boundary is reachable from served assets",
+      "invoice-entry",
+      "200 HTML app shell and no browser-only sample store in the served production assets",
     );
   return smoke.record(
     "FAIL",
-    "demo-sample-route",
-    `200 HTML but sample marker not found in document/scripts (marker may have changed; override with SMOKE_SAMPLE_MARKER)`,
+    "invoice-entry",
+    `200 HTML but the browser-only sample-store marker is reachable from served assets — the hosted build must ship the production invoice entry, not the sample store (override the marker with SMOKE_SAMPLE_MARKER if the label changed)`,
   );
 }
 

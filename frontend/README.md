@@ -8,7 +8,7 @@ React 19, TypeScript and Vite browser application with a separate Node/Vercel AP
 
 | Surface | Routes and behavior |
 | --- | --- |
-| Public invoice sample | `/demo/invoices` redirects to `/demo/payables/invoices`; `/development/payables/*` also redirects to samples. No sign-in/private API. Six sample invoices cover the workflow stages and a total mismatch; their sample PDFs and changes persist in separate IndexedDB `finai-invoices-development-v1`. |
+| Invoice entry | On session deployments `/demo/invoices`, `/demo/payables/*`, `/development/payables/*` and the `/invoices`, `/invoice-approvals` aliases redirect into the authenticated company workflow at `/workspace/payables/*`; the browser-only sample store does not ship in that build. In the standalone/demo builds `/demo/payables/*` keeps the labelled sample: no sign-in/private API, six sample invoices covering the workflow stages and a total mismatch, persisting in separate IndexedDB `finai-invoices-development-v1`. |
 | Company invoices | `/workspace/payables/*` uses sessions, explicit AP grants, PostgreSQL and private original PDFs. FinAI links preserve company/month/GBP/invoice scope and require confirmation for proposed actions. |
 | Private financial Assistant | `/workspace/assistant` redirects to `/workspace/assistant/records`; authorized facts/history and confirmed proposals, without browser persistence of private records. |
 | Public model chat | `/demo/assistant` and `/assistant`; separate general model chat with no company-record access. Server configuration is required. |

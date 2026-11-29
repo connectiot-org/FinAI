@@ -4,7 +4,7 @@ import { OperationalSource } from "../features/assistant/OperationalSource";
 import { LedgerSource } from "../features/assistant/LedgerSource";
 import { Imports } from "../features/workspace/Imports";
 import { Administration as WorkspaceAdministration } from "../features/workspace/Administration";
-import { Component, Suspense, lazy, type ReactNode } from "react";
+import { Component, Suspense, lazy, type ComponentType, type ReactNode } from "react";
 import {
   createBrowserRouter,
   type RouteObject,
@@ -80,11 +80,21 @@ function NotFound() {
     </div>
   );
 }
-const DevelopmentPayables = lazy(() =>
-  import("../features/payables/DevelopmentPayables").then((m) => ({
-    default: m.DevelopmentPayables,
-  })),
-);
+// Compile-time build discriminator (not the shared runtime helper): Vite
+// substitutes it while bundling, so the session production build drops the
+// browser-only sample entry — and its lazy chunk — from the hosted bundle,
+// while the standalone/demo builds keep it.
+const sessionDeployment = import.meta.env.VITE_AUTH_MODE === "session";
+// The labelled sample chunk ships only in the demo/standalone builds: the
+// session production build folds this initializer to null, so the browser
+// sample store is dropped from the hosted bundle entirely.
+const DevelopmentPayables: ComponentType = sessionDeployment
+  ? (null as unknown as ComponentType)
+  : lazy(() =>
+      import("../features/payables/DevelopmentPayables").then((m) => ({
+        default: m.DevelopmentPayables,
+      })),
+    );
 const Payables = lazy(() =>
   import("../features/payables/Payables").then((m) => ({
     default: m.Payables,
@@ -125,6 +135,31 @@ function LegacyPayablesRedirect() {
     />
   );
 }
+// Session deployments send the public marketing aliases straight into the
+// authenticated company workflow; the demo/standalone builds keep the
+// labelled sample entry.
+const invoiceEntry = sessionDeployment
+  ? "/workspace/payables/invoices"
+  : "/demo/payables/invoices";
+// The production invoice entry (29 November 2026): on session deployments
+// (the Vercel build, VITE_AUTH_MODE=session) every public /demo/payables/*
+// deep link now enters the real authenticated company workflow at
+// /workspace/payables/* — the same invoice interface with the authoritative
+// backend, session/CSRF, private scanner and accounting export behind it.
+// The browser-only labelled sample store ships only in the standalone/demo
+// builds, where /demo/payables/* keeps the provisioned sample experience.
+function ProductionPayablesRedirect() {
+  const location = useLocation();
+  // entityId selects the real company on the workspace route; keep it.
+  const query = location.search;
+  const tail = location.pathname.replace(/^\/demo\/payables/, "");
+  return (
+    <Navigate
+      replace
+      to={"/workspace/payables" + tail + query + location.hash}
+    />
+  );
+}
 const routes: RouteObject[] = [
   {
     path: "/",
@@ -146,31 +181,81 @@ const routes: RouteObject[] = [
   { path: "/login", element: <LogInPage /> },
   { path: "/welcome", element: <Navigate to="/login" replace /> },
   { path: "/sample", element: <Navigate to="/login" replace /> },
-  ...["/invoices", "/invoice-approvals"].map((path) => ({
-    path,
-    element: <Navigate to="/demo/payables/invoices" replace />,
-  })),
+  // Explicit (not mapped) entries keep the build discriminator foldable, so
+  // the session bundle drops the sample branch entirely.
+  {
+    path: "/invoices",
+    element: <Navigate to={invoiceEntry} replace />,
+  },
+  {
+    path: "/invoice-approvals",
+    element: <Navigate to={invoiceEntry} replace />,
+  },
   { path: "/development/payables/*", element: <LegacyPayablesRedirect /> },
   {
     path: "/demo/invoices",
     element: <Navigate to="/demo/payables/invoices" replace />,
   },
-  ...[
-    "invoices",
-    "invoices/:id",
-    "suppliers",
-    "export",
-    "settings/approvals",
-  ].map((path) => ({
-    path: "/demo/payables/" + path,
-    element: (
+  {
+    path: "/demo/payables/invoices",
+    element: sessionDeployment ? (
+      <ProductionPayablesRedirect />
+    ) : (
       <RequireWorkspaceSession>
         <Suspense fallback={<p role="status">Opening invoices…</p>}>
           <DevelopmentPayables />
         </Suspense>
       </RequireWorkspaceSession>
     ),
-  })),
+  },
+  {
+    path: "/demo/payables/invoices/:id",
+    element: sessionDeployment ? (
+      <ProductionPayablesRedirect />
+    ) : (
+      <RequireWorkspaceSession>
+        <Suspense fallback={<p role="status">Opening invoices…</p>}>
+          <DevelopmentPayables />
+        </Suspense>
+      </RequireWorkspaceSession>
+    ),
+  },
+  {
+    path: "/demo/payables/suppliers",
+    element: sessionDeployment ? (
+      <ProductionPayablesRedirect />
+    ) : (
+      <RequireWorkspaceSession>
+        <Suspense fallback={<p role="status">Opening invoices…</p>}>
+          <DevelopmentPayables />
+        </Suspense>
+      </RequireWorkspaceSession>
+    ),
+  },
+  {
+    path: "/demo/payables/export",
+    element: sessionDeployment ? (
+      <ProductionPayablesRedirect />
+    ) : (
+      <RequireWorkspaceSession>
+        <Suspense fallback={<p role="status">Opening invoices…</p>}>
+          <DevelopmentPayables />
+        </Suspense>
+      </RequireWorkspaceSession>
+    ),
+  },
+  {
+    path: "/demo/payables/settings/approvals",
+    element: sessionDeployment ? (
+      <ProductionPayablesRedirect />
+    ) : (
+      <RequireWorkspaceSession>
+        <Suspense fallback={<p role="status">Opening invoices…</p>}>
+          <DevelopmentPayables />
+        </Suspense>
+      </RequireWorkspaceSession>
+    ),
+  },
   {
     path: "/assistant",
     element: <Navigate to="/demo/assistant" replace />,

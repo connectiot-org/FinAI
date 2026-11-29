@@ -140,7 +140,7 @@ export function extractScriptSources(html, baseUrl) {
 /** Chunk URLs referenced from already-fetched JavaScript text (depth 2). */
 export function extractChunkSources(js, documentUrl) {
   const urls = new Set();
-  for (const m of js.matchAll(/["'`]((?:\./)?[A-Za-z0-9_./-]+\.js)["'`]/g)) {
+  for (const m of js.matchAll(/["'`]((?:\.\/)?[A-Za-z0-9_./-]+\.js)["'`]/g)) {
     try {
       urls.add(new URL(m[1], documentUrl).toString());
     } catch {

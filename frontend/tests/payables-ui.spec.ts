@@ -139,6 +139,37 @@ async function setup(page: Page) {
     }),
   );
 }
+test("public invoice entry redirects into the real backend workflow", async ({
+  page,
+}) => {
+  // Production entry (29 November 2026): on the session deployment the
+  // public /demo/payables/* deep links and the /invoices, /invoice-approvals
+  // marketing aliases land on the authenticated company invoice workflow —
+  // the same invoice interface backed by the real API/session, not the
+  // browser-only sample store that only ships in the standalone/demo build.
+  await setup(page);
+  await page.goto("/demo/payables/invoices");
+  await expect(page).toHaveURL("/workspace/payables/invoices");
+  await expect(
+    page.getByRole("link", { name: "Studio Supply Ltd INV-2026-041" }),
+  ).toBeVisible();
+  for (const alias of ["/invoices", "/invoice-approvals"]) {
+    await page.goto(alias);
+    await expect(page).toHaveURL("/workspace/payables/invoices");
+  }
+  // Deep links preserve the subpath and the real company selection query.
+  await page.goto(
+    "/demo/payables/settings/approvals?entityId=" +
+      "22222222-2222-4222-8222-222222222222",
+  );
+  await expect(page).toHaveURL(
+    /\/workspace\/payables\/settings\/approvals\?entityId=22222222-2222-4222-8222-222222222222$/,
+  );
+  // The sample-only entry never ships in the session build.
+  await expect(
+    page.getByText("Sample data stays in this browser"),
+  ).toHaveCount(0);
+});
 test("controlled UI: queues, metadata dialog keyboard focus, and visible mismatch block", async ({
   page,
 }) => {

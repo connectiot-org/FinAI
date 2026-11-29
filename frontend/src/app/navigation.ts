@@ -16,14 +16,20 @@ import {
   CreditCard,
   Layers,
 } from "lucide-react";
+import { sessionEnabled } from "../lib/api";
 export const navigation = [
   {
     group: "Workspace",
     items: [
       { label: "Overview", path: "/overview", icon: LayoutDashboard },
       {
+        // Session deployments link the dashboard straight into the real
+        // backend invoice workflow; the browser sample build keeps the
+        // labelled sample entry.
         label: "Supplier invoices",
-        path: "/demo/payables/invoices",
+        path: sessionEnabled
+          ? "/workspace/payables/invoices"
+          : "/demo/payables/invoices",
         icon: FileText,
       },
     ],

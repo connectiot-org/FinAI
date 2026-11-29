@@ -9,8 +9,8 @@ Start with the [repository and file guide](docs/repository-guide.md) for every f
 | Entry | What it does | Requirements |
 | --- | --- | --- |
 | `/login` | Log in with an email and use the connected workspace dashboard and every workflow behind it; provisioned customers sign in to the paid workspace here when session mode is configured | Browser only for the demo session |
-| `/demo/invoices` or `/demo/payables/invoices` | Labelled sample invoices, PDFs, roles, approvals and CSV; separate browser persistence | Browser; no sign-in, API or database |
-| `/development/payables/invoices` | Compatibility redirect to sample invoices | Same sample boundary |
+| `/demo/invoices` or `/demo/payables/invoices` | Invoice entry. On hosted session deployments every such deep link redirects into the authenticated company workflow at `/workspace/payables/invoices`; the standalone/browser sample build opens the labelled sample invoices with separate browser persistence | Hosted: sign-in, API and database; standalone build: browser-only sample |
+| `/development/payables/invoices` | Compatibility redirect chain into the invoice entry above | Same boundary as the entry it resolves to |
 | `/workspace/payables/invoices` | Real company invoice workflow | Configured API/database, provisioned session/AP grants and private scanner |
 | `/workspace/assistant/records` | Authorized financial facts and proposed invoice actions requiring confirmation | Session, authorized sources and approved model/provider settings |
 | `/demo/assistant` or `/assistant` | Separate public general model chat; cannot access company records | Server-only OpenRouter configuration |

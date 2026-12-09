@@ -81,7 +81,7 @@ Each row below describes one exact file. Test source describes intended verifica
 | File | Purpose |
 | --- | --- |
 | `frontend/api/proxy.ts` | Vercel Node entrypoint: dispatches anonymous chat before private initialization, then selects validated embedded or remote private API transport. |
-| `frontend/server/embedded.ts` | Lazily initializes the packaged Nest backend without opening a listener and forwards bounded requests with server-owned proxy proof. |
+| `frontend/server/embedded.ts` | Lazily initializes the packaged Nest backend on a loopback HTTP listener and forwards bounded requests with server-owned proxy proof; the real socket keeps Node's response-finish accounting intact on every supported runtime. |
 | `frontend/server/public-chat.ts` | Implements anonymous free-model discovery/completion with bounded input, provider deadlines, safe errors and no financial database access. |
 | `frontend/server/request-body.ts` | Reads private request bodies with absolute deadlines, raw-byte requirements, byte caps and interruption/cleanup handling. |
 
@@ -449,6 +449,7 @@ Prisma applies eleven committed migration folders in chronological order: checkl
 | `backend/scripts/import-ledger.mts` | Trusted operator CLI for bounded UTF-8 ledger files, actor/entity scope and expected-version validation; defaults to dry run. |
 | `backend/scripts/import-receivables.mts` | Trusted operator CLI for complete receivable registers, bounded file reads, canonical validation and expected-version imports; defaults to dry run. |
 | `backend/scripts/init-local.mjs` | Creates a permission-restricted local .env with a random database password when none exists; preserves existing configuration and prints no secret values. |
+| `backend/scripts/payables-api-journey.mts` | Local-identity API acceptance journey: provisions synthetic grants, then step-by-step verifies supplier/invoice registration, upload guards, approval policy, routing, separation of duties, optimistic locking, export guards and entity isolation with PASS/FAIL evidence. |
 | `backend/scripts/payables-storage-check.sh` | Disposable synthetic PostgreSQL backup/restore rehearsal for AP PDF/export bytes, history, routes, grants and tenant foreign keys; not an API acceptance test. |
 | `backend/scripts/restore-rehearsal.sh` | Disposable full application restore rehearsal, including migrated records and a real AP approval/export service journey before backup. |
 | `backend/scripts/workspace-admin.mts` | Trusted operator tool that promotes an existing organisation member to administrator for bootstrap/recovery, with dry-run/apply controls, session revocation and safe audits. |

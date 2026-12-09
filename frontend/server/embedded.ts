@@ -1,4 +1,10 @@
-import { IncomingMessage, type ServerResponse } from "node:http";
+import {
+  IncomingMessage,
+  createServer,
+  request as httpRequest,
+  type ServerResponse,
+} from "node:http";
+import type { AddressInfo } from "node:net";
 import { randomBytes, randomUUID } from "node:crypto";
 import { readRequestBody, RequestBodyError } from "./request-body.js";
 
@@ -26,6 +32,22 @@ export function createEmbeddedHandler(options: {
   const env = options.env || process.env;
   const proof = randomBytes(32).toString("hex");
   let application: Promise<App> | undefined;
+  // The application is served through a real loopback HTTP server. Hand-rolling
+  // an IncomingMessage and invoking the express instance directly breaks Node's
+  // ServerResponse finish accounting (ERR_INTERNAL_ASSERTION on Node 24.23 and
+  // the process dies mid-request); a loopback socket keeps every HTTP message
+  // owned by Node's normal server path on every supported runtime.
+  let loopback: { server: import("node:http").Server; port: number } | undefined;
+  const ensureLoopback = async (app: App) => {
+    if (loopback) return loopback;
+    const server = createServer(app.getHttpAdapter().getInstance());
+    await new Promise<void>((resolve, reject) => {
+      server.once("error", reject);
+      server.listen(0, "127.0.0.1", () => resolve());
+    });
+    loopback = { server, port: (server.address() as AddressInfo).port };
+    return loopback;
+  };
   const handler = async (req: Request, res: ServerResponse) => {
     const fail = (status: number, code: string, message: string) => {
       if (res.destroyed || res.writableEnded) return;
@@ -128,13 +150,8 @@ export function createEmbeddedHandler(options: {
         });
       }
       const app = await application;
-      const forwarded = new IncomingMessage(req.socket);
-      // Bytes are already fully bounded/read; mark the cloned HTTP message complete
-      // so its stream cleanup cannot abort the real Vercel response socket.
-      forwarded.complete = true;
-      forwarded.method = req.method;
-      forwarded.url = "/" + route + (incoming.search ? incoming.search : "");
-      forwarded.headers = {
+      const target = await ensureLoopback(app);
+      const headers: Record<string, string> = {
         host: publicURL.host,
         "x-finai-proxy-token": proof,
         "x-finai-public-host": publicURL.host,
@@ -154,18 +171,37 @@ export function createEmbeddedHandler(options: {
         "if-match",
       ]) {
         const value = req.headers[name];
-        if (typeof value === "string") forwarded.headers[name] = value;
+        if (typeof value === "string") headers[name] = value;
       }
-      forwarded.push(body);
-      forwarded.push(null);
       await new Promise<void>((resolve, reject) => {
-        res.once("finish", resolve);
-        res.once("close", resolve);
-        try {
-          app.getHttpAdapter().getInstance()(forwarded, res);
-        } catch (error) {
-          reject(error);
-        }
+        const upstream = httpRequest(
+          {
+            host: "127.0.0.1",
+            port: target.port,
+            method: req.method,
+            path: "/" + route + (incoming.search ? incoming.search : ""),
+            headers,
+          },
+          (up) => {
+            const outbound: Record<string, string | string[]> = {};
+            for (const [name, value] of Object.entries(up.headers)) {
+              if (
+                value === undefined ||
+                name === "transfer-encoding" ||
+                name === "connection"
+              )
+                continue;
+              outbound[name] = value;
+            }
+            res.writeHead(up.statusCode || 502, outbound);
+            up.pipe(res);
+            up.on("end", resolve);
+            up.on("error", reject);
+          },
+        );
+        upstream.on("error", reject);
+        upstream.end(body);
+        res.on("close", () => upstream.destroy());
       });
     } catch {
       fail(
@@ -178,6 +214,12 @@ export function createEmbeddedHandler(options: {
   return {
     handler,
     close: async () => {
+      if (loopback) {
+        await new Promise<void>((resolve) =>
+          loopback!.server.close(() => resolve()),
+        );
+        loopback = undefined;
+      }
       if (application) await (await application).close();
     },
   };

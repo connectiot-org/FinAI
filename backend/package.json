@@ -14,6 +14,7 @@
     "db:seed": "node --env-file=.env --import tsx prisma/seed.ts",
     "generate": "prisma generate",
     "test": "node --env-file=.env --import tsx --test --test-concurrency=1 test/*.test.ts",
+    "journey:payables": "node --env-file=.env --import tsx scripts/payables-api-journey.mts",
     "import:receivables": "node --import tsx scripts/import-receivables.mts"
   },
   "dependencies": {

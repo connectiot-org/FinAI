@@ -224,7 +224,8 @@ export function DataTable<T extends { id: string }>({
       {!table.getRowModel().rows.length && <Empty />}
       <div className="table-footer">
         <span>
-          {table.getFilteredRowModel().rows.length} records ·{" "}
+          {table.getFilteredRowModel().rows.length}{" "}
+          {table.getFilteredRowModel().rows.length === 1 ? "record" : "records"}{" · "}
           {name.includes("ledger") ? "Amounts in USD" : "Local demo data"}
         </span>
         <div>

@@ -16,7 +16,7 @@
       "handle": "filesystem"
     },
     {
-      "src": "/((?!api(?:/|$)|auth(?:/|$)).*)",
+      "src": "^/(overview|accounting|banking|receivables|payables|revenue|reports|close|entities|demo|tools|automations|integrations|audit-log|settings|login|request-demo|customers|resources|about|product|administration|assistant|checklist|imports|ledger|invoices|invoice-approvals|workspace|development|welcome|sample|subscriptions)(/.*)?$",
       "dest": "/index.html"
     }
   ],

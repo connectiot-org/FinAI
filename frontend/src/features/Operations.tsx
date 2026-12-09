@@ -31,7 +31,6 @@ import {
 } from "../components/shared/Common";
 import {
   Badge,
-  Empty,
   Field,
   Modal,
   Permission,
@@ -72,6 +71,7 @@ function InvoiceEditor({
     toast = useToast();
   const form = useForm<InvoiceValues>({
     resolver: zodResolver(invoiceSchema),
+    mode: "onChange",
     defaultValues: {
       customer:
         existing?.customer ||
@@ -1110,15 +1110,35 @@ export function Reconciliation() {
   const s = useDemo(),
     dispatch = useAppDispatch(),
     toast = useToast(),
+    navigate = useNavigate(),
     [selected, setSelected] = useState<string>(),
-    [status, setStatus] = useState("All");
+    [status, setStatus] = useState("All"),
+    [manualSearch, setManualSearch] = useState(""),
+    [manualId, setManualId] = useState<string>();
   const items = s.bank.filter((b) => inScope(s, b)),
     item = items.find((b) => b.id === selected),
-    candidate = s.journals.find((j) => j.id === item?.candidate),
+    candidate = s.journals.find(
+      (j) => j.id === (manualId || item?.candidate),
+    ),
     candidateAmount =
       candidate?.lines
         .filter((l) => l.account === "1000")
         .reduce((v, l) => v + l.debit - l.credit, 0) ?? 0;
+  // Manual match picker: journals on account 1000 filtered by a free-text
+  // search, so an unmatched statement item is never a dead end.
+  const manualMatches = item
+    ? s.journals
+        .filter(
+          (j) =>
+            j.status === "Posted" &&
+            j.entity === s.entity &&
+            j.lines.some((l) => l.account === "1000") &&
+            (!manualSearch ||
+              j.id.toLowerCase().includes(manualSearch.toLowerCase()) ||
+              j.memo.toLowerCase().includes(manualSearch.toLowerCase())),
+        )
+        .slice(0, 8)
+    : [];
   return (
     <>
       <PageHeader
@@ -1176,7 +1196,13 @@ export function Reconciliation() {
       />
       <Modal
         open={!!item}
-        onOpenChange={(v) => !v && setSelected(undefined)}
+        onOpenChange={(v) => {
+          if (!v) {
+            setSelected(undefined);
+            setManualId(undefined);
+            setManualSearch("");
+          }
+        }}
         title="Match bank transaction"
         drawer
       >
@@ -1202,7 +1228,63 @@ export function Reconciliation() {
                   <strong>{money(candidateAmount)}</strong>
                 </>
               ) : (
-                <Empty title="No candidate found" />
+                <>
+                  <p className="muted">
+                    No automatic candidate. Search the posted ledger to pick a
+                    journal, or mark the statement item reconciled on its own.
+                  </p>
+                  <Field label="Search posted journals (ID or description)">
+                    <input
+                      type="search"
+                      value={manualSearch}
+                      placeholder="e.g. transfer, JE-, bill"
+                      onChange={(e) => setManualSearch(e.target.value)}
+                    />
+                  </Field>
+                  {manualMatches.length > 0 ? (
+                    <ul className="match-picker">
+                      {manualMatches.map((j) => {
+                        const amount =
+                          j.lines
+                            .filter((l) => l.account === "1000")
+                            .reduce(
+                              (v, l) => v + l.debit - l.credit,
+                              0,
+                            ) ?? 0;
+                        return (
+                          <li key={j.id}>
+                            <button
+                              type="button"
+                              className={
+                                manualId === j.id ? "selected" : ""
+                              }
+                              onClick={() => setManualId(j.id)}
+                            >
+                              <span>{j.id}</span>
+                              <span>{j.memo}</span>
+                              <strong>{money(amount)}</strong>
+                            </button>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  ) : (
+                    <p className="muted">
+                      {manualSearch
+                        ? "No posted journals match that search."
+                        : "Enter a search term to list posted journals on account 1000."}
+                    </p>
+                  )}
+                  <button
+                    type="button"
+                    className="inline-link"
+                    onClick={() =>
+                      navigate("/accounting/journals?new=1")
+                    }
+                  >
+                    Create a journal entry instead
+                  </button>
+                </>
               )}
             </div>
             <div className="detail-row">
@@ -1233,6 +1315,27 @@ export function Reconciliation() {
                   {item.matched ? "Unmatch transaction" : "Confirm match"}
                 </button>
               </Permission>
+              {!candidate && (
+                <Permission>
+                  <button
+                    onClick={() => {
+                      dispatch(
+                        command({
+                          kind: "bankMatch",
+                          id: item.id,
+                          matched: true,
+                        }),
+                      );
+                      toast("Statement item marked reconciled");
+                      setSelected(undefined);
+                      setManualId(undefined);
+                      setManualSearch("");
+                    }}
+                  >
+                    Mark reconciled without a ledger link
+                  </button>
+                </Permission>
+              )}
             </div>
           </>
         )}

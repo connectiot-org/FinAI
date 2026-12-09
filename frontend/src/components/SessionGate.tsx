@@ -85,7 +85,11 @@ function OwnedSessionGate({
           For paid customers with active access. Your administrator provides
           your account after payment is confirmed.
         </p>
-        {error && <p role="alert">{error}</p>}
+        {error && (
+          <p className="error" role="alert">
+            {error}
+          </p>
+        )}
         <form
           onSubmit={async (event) => {
             event.preventDefault();
@@ -138,9 +142,10 @@ function OwnedSessionGate({
               required
               autoComplete="off"
               maxLength={64}
-              placeholder="e.g. your-company-code"
+              placeholder="your-company-code"
               value={organisationId}
               onChange={(e) => setOrganisationId(e.target.value)}
+              size={24}
             />
           </Field>
           <Field label="Password">

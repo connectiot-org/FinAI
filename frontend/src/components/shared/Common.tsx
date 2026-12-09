@@ -192,10 +192,12 @@ export function DocumentPreview({
           <h3>{title}</h3>
           <p>{party || "Northstar Analytics"}</p>
           <hr />
-          <div className="detail-row">
-            <span>Platform services</span>
-            <strong>{money(amount ?? 0)}</strong>
-          </div>
+          {amount !== undefined ? (
+            <div className="detail-row">
+              <span>Platform services</span>
+              <strong>{money(amount)}</strong>
+            </div>
+          ) : null}
           <p className="muted">
             This fixture is a visual sample. Upload a local document to preview
             it here. Document contents are never sent to a server.
@@ -208,6 +210,25 @@ export function DocumentPreview({
 }
 export function Help() {
   const [open, setOpen] = useState(false);
+  useEffect(() => {
+    // Global "?" shortcut: opens this dialog from anywhere in the workspace
+    // while no text field, textarea or select has focus.
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== "?" || event.ctrlKey || event.metaKey || event.altKey)
+        return;
+      const target = event.target as HTMLElement | null;
+      if (
+        target &&
+        (target.isContentEditable ||
+          ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName))
+      )
+        return;
+      event.preventDefault();
+      setOpen(true);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
   return (
     <>
       <button onClick={() => setOpen(true)}>Help & shortcuts</button>

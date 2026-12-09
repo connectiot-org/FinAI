@@ -1219,6 +1219,15 @@ textarea {
   border-radius: 0;
   border-right: 0;
 }
+/* Long drawer content must never hide the primary action below the fold:
+   keep the action row pinned to the bottom of the scrollable drawer. */
+.drawer .dialog-actions {
+  position: sticky;
+  bottom: 0;
+  background: white;
+  margin-bottom: -24px;
+  padding-bottom: 24px;
+}
 .empty {
   display: flex;
   flex-direction: column;
@@ -1320,6 +1329,11 @@ textarea {
   background: #f0f3ed;
   border-radius: var(--radius);
   padding: 22px;
+}
+/* The native file input needs breathing room inside the preview panel. */
+.document input[type="file"] {
+  margin-top: 8px;
+  font-size: 11px;
 }
 .document-paper {
   padding: 30px 22px;
@@ -1471,6 +1485,37 @@ hr {
 }
 .match-card h3 {
   margin-top: 0;
+}
+/* Manual ledger match picker offered when no automatic candidate exists. */
+.match-picker {
+  list-style: none;
+  margin: 12px 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.match-picker button {
+  display: grid;
+  grid-template-columns: minmax(90px, auto) 1fr auto;
+  gap: 10px;
+  align-items: center;
+  width: 100%;
+  text-align: left;
+  padding: 9px 12px;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  background: white;
+  font-size: 11px;
+  cursor: pointer;
+}
+.match-picker button.selected {
+  border-color: var(--accent);
+  background: var(--accent-light);
+}
+.match-picker button strong {
+  font-size: 12px;
+  margin: 0;
 }
 .match-connector {
   display: flex;

@@ -126,7 +126,7 @@ function reportData(
       .map((a) => ({
         id: a.id,
         name: a.name,
-        value: (b[a.id] ?? 0) * sign,
+        value: sign * (b[a.id] ?? 0) + 0,
         account: a.id,
       }));
   if (kind === "profit-and-loss") {
@@ -234,6 +234,8 @@ export function Statement({
       "balance-sheet": "Balance sheet",
       "cash-flow": "Cash flow",
     };
+  const entity = s.entities.find((e) => e.id === s.entity),
+    entityName = entity?.name ?? s.workspace;
   const priorRow = (id: string) =>
     prior.groups.flatMap((g) => g.rows).find((r) => r.id === id)?.value ?? 0;
   return (
@@ -241,7 +243,7 @@ export function Statement({
       <Back to="/reports" label="Reports" />
       <PageHeader
         title={titles[kind]}
-        description={`${s.entities.find((e) => e.id === s.entity)?.name} · USD · Posted entries only`}
+        description={`${entityName} · USD · Posted entries only`}
         action={
           <>
             <button
@@ -279,7 +281,7 @@ export function Statement({
       </div>
       <section className="panel statement">
         <div className="statement-title">
-          <h2>{s.workspace}</h2>
+          <h2>{entityName}</h2>
           <p>{titles[kind]}</p>
           <span>
             {s.period === "all" ? "April – September 2026" : s.period}

@@ -432,6 +432,40 @@
 .finance-work-grid > section {
   min-width: 0;
 }
+/* Narrow viewports (for example an expanded navigation at ~860px) must never
+   collide KPI amounts: reflow the snapshot to two columns and scale the
+   amounts down instead of letting nowrap values spill across cell borders. */
+@media (max-width: 920px) {
+  .finance-metrics.metrics-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+  .finance-metric strong {
+    font-size: 18px;
+  }
+  .finance-metric.large {
+    min-height: 0;
+  }
+  .finance-metric.large strong {
+    font-size: 24px;
+  }
+  .finance-metric small {
+    padding-top: 10px;
+  }
+  .finance-sparkline {
+    width: 80px;
+    height: 36px;
+  }
+  .finance-work-grid {
+    grid-template-columns: 1fr;
+    gap: 24px;
+    margin-top: 24px;
+  }
+}
+@media (max-width: 560px) {
+  .finance-metrics.metrics-grid {
+    grid-template-columns: 1fr;
+  }
+}
 .finance-work-grid .finance-section-label {
   margin-bottom: 16px;
   font-size: 9px;

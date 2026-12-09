@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Page not found · FinAI</title>
+    <style>
+      :root {
+        --ink: #18181b;
+        --muted: #62626d;
+        --border: #ecebf2;
+        --accent: #315c4a;
+        --accent-light: #eaf1e9;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        font-family: "DM Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
+        color: var(--ink);
+        background: #fdfdff;
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 24px;
+      }
+      main {
+        max-width: 460px;
+        width: 100%;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        background: #fff;
+        box-shadow: 0 25px 70px #1324191f;
+        padding: 48px 40px;
+        text-align: left;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 14px;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+      .brand svg {
+        flex: none;
+      }
+      h1 {
+        margin: 26px 0 10px;
+        font-size: 26px;
+        line-height: 1.2;
+      }
+      p {
+        margin: 0 0 28px;
+        font-size: 14px;
+        line-height: 1.7;
+        color: var(--muted);
+      }
+      p code {
+        font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+        font-size: 12px;
+        background: var(--accent-light);
+        border-radius: 4px;
+        padding: 2px 6px;
+        color: var(--ink);
+        overflow-wrap: anywhere;
+      }
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+      a {
+        display: inline-block;
+        text-decoration: none;
+        font-size: 13px;
+        border-radius: 6px;
+        padding: 10px 16px;
+      }
+      a.primary {
+        background: var(--accent);
+        color: #fff;
+      }
+      a.ghost {
+        border: 1px solid var(--border);
+        color: var(--ink);
+      }
+      a:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+      }
+      footer {
+        margin-top: 32px;
+        font-size: 11px;
+        color: var(--muted);
+      }
+      footer a {
+        color: var(--accent);
+        padding: 0;
+        border-radius: 0;
+      }
+      @media (max-width: 520px) {
+        main {
+          padding: 36px 26px;
+        }
+        h1 {
+          font-size: 22px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <div class="brand">
+        <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+          <rect width="24" height="24" rx="5" fill="#315c4a" />
+          <path
+            d="M7 8v8M12 7v10M17 9v6"
+            stroke="#fff"
+            stroke-width="2.2"
+            stroke-linecap="round" />
+        </svg>
+        FinAI
+      </div>
+      <h1>Page not found</h1>
+      <p>
+        There is no FinAI page at this address. If you followed a link from an
+        email or a saved bookmark, the page may have moved. Start again from the
+        FinAI homepage or request a demo of the payables and receivables
+        workspace.
+      </p>
+      <div class="actions">
+        <a class="primary" href="/">Back to FinAI</a>
+        <a class="ghost" href="/request-demo">Request a demo</a>
+      </div>
+      <footer>
+        Need help? Email
+        <a href="mailto:support@finai8.com">support@finai8.com</a>
+        with the address you tried to open.
+      </footer>
+    </main>
+  </body>
+</html>

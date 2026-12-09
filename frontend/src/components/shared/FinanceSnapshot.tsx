@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import {
   ArrowRight,
@@ -9,8 +10,6 @@ import {
   Circle,
   Grip,
   Landmark,
-  Mic,
-  Paperclip,
   Pin,
   Plus,
   Receipt,
@@ -31,10 +30,15 @@ export function FinanceSnapshot({
   const s = useDemo(),
     m = metrics(s),
     month = s.period === "all" ? "2026-09" : s.period;
+  const [monthlyRevenueOpen, setMonthlyRevenueOpen] = useState(false);
   const tasks = s.tasks.filter(
     (t) => t.entity === s.entity && t.due.startsWith(month),
   );
-  const done = tasks.filter((t) => t.status === "Approved").length;
+  // A task counts toward close progress once its work is finished (Complete)
+  // as well as after final approval, so the counter matches the status badges.
+  const done = tasks.filter((t) =>
+    ["Approved", "Complete"].includes(t.status),
+  ).length;
   const chart = periods.map((period) => ({
     period,
     revenue: metrics({ ...s, period }).revenue,
@@ -85,8 +89,6 @@ export function FinanceSnapshot({
               ? "Request a demo to ask FinAI about your workspace"
               : "Ask FinAI a question or explore a local workflow"}
           </span>
-          <Paperclip size={12} />
-          <Mic size={12} />
         </Link>
         <div className="finance-prompts">
           <Link to={entryPath ?? "/close"}>What’s left on my close?</Link>
@@ -249,8 +251,7 @@ export function FinanceSnapshot({
             />
           </div>
           <div className="finance-task-list">
-            {tasks
-              .filter((t) => t.status !== "Approved")
+            {tasks.filter((t) => !["Approved", "Complete"].includes(t.status))
               .slice(0, 3)
               .map((t) => (
                 <Link to={entryPath ?? "/close"} key={t.id}>
@@ -309,8 +310,15 @@ export function FinanceSnapshot({
         </section>
       </div>
       {!compact && (
-        <details className="finance-chart-alternative">
-          <summary>Monthly revenue data</summary>
+        <details
+          className="finance-chart-alternative"
+          onToggle={(e) =>
+            setMonthlyRevenueOpen(e.currentTarget.open)
+          }
+        >
+          <summary aria-expanded={monthlyRevenueOpen}>
+            Monthly revenue data
+          </summary>
           <table>
             <thead>
               <tr>

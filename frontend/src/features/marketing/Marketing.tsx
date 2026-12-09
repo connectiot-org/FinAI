@@ -548,7 +548,20 @@ export function ProductPage() {
     </div>
   );
 }
-
+function FaqItem({ q, a }: { q: string; a: string }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <details
+      onToggle={(e) => setOpen(e.currentTarget.open)}
+    >
+      <summary aria-expanded={open}>
+        {q}
+        <span>+</span>
+      </summary>
+      <p>{a}</p>
+    </details>
+  );
+}
 export function ResourcesPage() {
   return (
     <>
@@ -612,13 +625,7 @@ export function ResourcesPage() {
         </div>
         <div>
           {questions.map((q) => (
-            <details key={q.q}>
-              <summary>
-                {q.q}
-                <span>+</span>
-              </summary>
-              <p>{q.a}</p>
-            </details>
+            <FaqItem key={q.q} q={q.q} a={q.a} />
           ))}
         </div>
       </section>

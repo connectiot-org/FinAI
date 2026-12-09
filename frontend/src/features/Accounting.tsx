@@ -70,6 +70,7 @@ export function JournalEditor({
     toast = useToast();
   const form = useForm<JournalValues>({
     resolver: zodResolver(journalSchema),
+    mode: "onChange",
     defaultValues: {
       memo: existing?.memo || "",
       date: existing?.date || `${s.period === "all" ? "2026-09" : s.period}-30`,
@@ -100,6 +101,7 @@ export function JournalEditor({
   }));
   const debit = lines.reduce((v, l) => v + l.debit, 0),
     credit = lines.reduce((v, l) => v + l.credit, 0),
+    memoValid = (values.memo ?? "").trim().length >= 3,
     valid = balanced({ lines });
   const isLocked = s.locked.includes(`${s.entity}:${values.date.slice(0, 7)}`);
   useEffect(() => {
@@ -234,6 +236,11 @@ export function JournalEditor({
               ? "Journal is balanced"
               : `Journal is not balanced · difference ${money(debit - credit)}. Enter equal, nonzero debits and credits.`}
           </p>
+          {!memoValid && (
+            <p className="error" role="status">
+              Add a description of at least 3 characters before saving.
+            </p>
+          )}
           {isLocked && (
             <p className="error">
               This period is locked. Unlock it in Month-end close.
@@ -245,7 +252,7 @@ export function JournalEditor({
             </button>
             <button
               className="primary"
-              disabled={!valid || isLocked || s.role === "Reviewer"}
+              disabled={!valid || !memoValid || isLocked || s.role === "Reviewer"}
               type="submit"
             >
               Save draft
@@ -467,7 +474,11 @@ export function JournalDetail() {
         </div>
       </div>
       <div className="detail-columns">
-        <DocumentPreview title={j.id} />
+        <DocumentPreview
+          title={j.id}
+          amount={j.lines.reduce((v, l) => v + l.credit, 0)}
+          party={j.memo}
+        />
         <section className="panel">
           <h2>
             <Paperclip size={18} />

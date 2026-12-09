@@ -50,7 +50,8 @@ export function Automations() {
               {a.trigger} → {a.action}
             </p>
             <p className="muted">
-              Amount ≥ {money(a.threshold)} · {a.runs.length} local runs
+              Amount ≥ {money(a.threshold)} · {a.runs.length} local
+              {a.runs.length === 1 ? "run" : "runs"}
             </p>
           </Link>
         ))}
@@ -209,7 +210,7 @@ function AutomationEditor({ automation: a }: { automation: Automation }) {
           </Field>
           <Field
             label="Amount at least (USD)"
-            error={!valid ? "Use up to two decimal places" : undefined}
+            error={!valid ? "Enter a positive amount with up to two decimals" : undefined}
           >
             <input
               inputMode="decimal"

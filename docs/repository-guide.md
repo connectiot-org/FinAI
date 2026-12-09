@@ -54,7 +54,7 @@ Each row below describes one exact file. Test source describes intended verifica
 | `frontend/tsconfig.json` | Enables strict TypeScript checks for browser code, tests, Vite, every Playwright configuration and API entrypoints without emitting JavaScript. |
 | `frontend/tsconfig.server.json` | Adds NodeNext module-resolution checks for API/server code so production server imports retain valid runtime extensions. |
 | `frontend/vite.config.ts` | Registers React/Tailwind plugins and defines development hosting plus stable vendor bundle groups for browser builds. |
-| `frontend/vercel.json` | Routes API/auth requests to the Node function, preserves the SPA fallback and includes the private backend package in deployment. |
+| `frontend/vercel.json` | Routes API/auth requests to the Node function, serves the SPA only for known application route prefixes (unknown paths fall through to the committed `frontend/public/404.html` with a real HTTP 404) and includes the private backend package in deployment. |
 
 ### Playwright suite selection and runtime setup
 
@@ -264,6 +264,7 @@ Each row below describes one exact file. Test source describes intended verifica
 | File | Purpose |
 | --- | --- |
 | `frontend/public/favicon.svg` | Original FinAI monogram served as the site icon and referenced by shared branding. |
+| `frontend/public/404.html` | Standalone styled 404 page copied into the build output so unmatched public routes return HTTP 404 on Vercel instead of the previous soft-404 SPA shell. |
 | `frontend/public/visuals/finai-city.svg` | Original geometric city illustration used by public marketing artwork; not a competitor photograph. |
 
 ### Public downloadable data assets
@@ -603,7 +604,7 @@ Current source, versioned contracts and executable runbooks determine behavior. 
 | `.gitignore` | Root-level ignore rule for private environment files and their variants while keeping reviewable `.env.example` files; complements the separate frontend/backend ignore files. | Applied by Git automatically; keeps stray root-level local values out of version control. |
 | `.env.example` | Root inventory of environment variable names read across the backend, Vercel functions and Vite builds, with empty values and pointers to the authoritative `backend/.env.example` and hosting runbooks. | Documentation only; nothing loads a root-level `.env` and no secret values belong here. |
 | [AGENTS.md](../AGENTS.md) | Repository ownership, edit boundaries, contract-first changes, preservation and secret-handling instructions. | Read before implementation, together with the instruction file in the target application. Dated milestones inside it describe earlier work, not a complete current feature inventory. |
-| `vercel.json` | Root-level Vercel build override so the project deploys correctly when the Vercel project's Root Directory still points at the repository root (framework vite, install/build commands, `frontend/dist` output, the discovered root `api/proxy.ts` function with the private `frontend/.finai-server` runtime include, and proxy routes rewritten to `/api/proxy`). | Overrides dashboard build settings from the repository; inert when the Vercel Root Directory is set to `frontend` (then `frontend/vercel.json` governs). No secrets belong here. |
+| `vercel.json` | Root-level Vercel build override so the project deploys correctly when the Vercel project's Root Directory still points at the repository root (framework vite, install/build commands, `frontend/dist` output, the discovered root `api/proxy.ts` function with the private `frontend/.finai-server` runtime include, and proxy routes rewritten to `/api/proxy`; SPA rewrites are limited to known application route prefixes so unknown paths return the committed 404 page). | Overrides dashboard build settings from the repository; inert when the Vercel Root Directory is set to `frontend` (then `frontend/vercel.json` governs). No secrets belong here. |
 | `api/proxy.ts` | Repository-root Vercel Node entrypoint required by zero-config function discovery (which only scans a root-level `api` directory); re-exports `frontend/api/proxy.ts` so the bundled function keeps the frontend layout's project-relative runtime paths. | Committed deployment entry; do not add secrets or import browser code. |
 | `.nvmrc` | Pins Node 24 for the Vercel build when the repository root is the root directory, matching `frontend/package.json` engines. | Read by Vercel from the root directory; local tooling may also use it. |
 
@@ -672,6 +673,7 @@ Current source, versioned contracts and executable runbooks determine behavior. 
 | `docs/AUDIT.md` | Phase 0 baseline audit of Payables/Invoices from the `chore/baseline-audit` branch: stack summary, architecture sketch, demo-vs-workspace data flow, baseline command results, hygiene/security scans and a findings register (A-01..A-14) with file:line evidence. |
 | `docs/CI_COVERAGE.md` | CI coverage review comparing both GitHub Actions workflows against the full local verification matrix, recording the pre-split job structure, measured wall-clock, per-check coverage, the parallel job split and the exact required-check job names. |
 | `docs/RELEASE_CHECKLIST.md` | Ordered operator release checklist (preconditions, before-deploy, deploy, post-deploy smoke and manual invoice journey, rollback) linking to the authoritative runbooks and separating agent-verifiable from operator-only steps. |
+| `docs/PRODUCTION_API_OUTAGE_RUNBOOK.md` | Operator runbook for the live 500 `FUNCTION_INVOCATION_FAILED` outage of `/auth/*` and `/api/chat/models`: root-cause analysis, redeploy + environment-variable remediation, hosted smoke verification and escalation path. | Companion to [docs/RELEASE_CHECKLIST.md](RELEASE_CHECKLIST.md); agent cannot perform operator steps and must not borrow hosting credentials. |
 | `docs/PRODUCTION_GAPS.md` | Read-only per-capability production gap map (49 capabilities across identity/security, money, workflow, accounting, ingestion, operations, compliance) verified from code on `docs/production-gap-map`, with status, file:line evidence, notes and S1-S4 risk. |
 | `docs/PRODUCTION_TODO.md` | Phased production-readiness checklist for Payables/Invoices; every tick cites file:line evidence and partial markers track unfinished clauses. Companion to `docs/AUDIT.md` and `docs/PRODUCTION_GAPS.md`. |
 

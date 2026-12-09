@@ -21,7 +21,11 @@ export function Close() {
     tasks = s.tasks.filter(
       (t) => t.entity === s.entity && t.due.startsWith(period),
     ),
-    done = tasks.filter((t) => t.status === "Approved").length,
+    // Finished work (Complete) already counts toward progress, matching the
+    // status badges and the Overview Close Checklist counter.
+    done = tasks.filter((t) =>
+      ["Approved", "Complete"].includes(t.status),
+    ).length,
     task = tasks.find((t) => t.id === selected),
     locked = s.locked.includes(`${s.entity}:${period}`);
   return (
@@ -65,9 +69,11 @@ export function Close() {
             }}
           >
             <span
-              className={`check-circle ${t.status === "Approved" ? "done" : ""}`}
+              className={`check-circle ${
+                ["Approved", "Complete"].includes(t.status) ? "done" : ""
+              }`}
             >
-              {t.status === "Approved" && <Check size={13} />}
+              {["Approved", "Complete"].includes(t.status) && <Check size={13} />}
             </span>
             <div>
               <strong>{t.title}</strong>

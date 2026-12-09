@@ -1,17 +1,20 @@
 import type { DemoState, Journal } from "../types/domain";
+// Negative zero (and sub-cent negatives) must never render as "-$0.00".
+const nonNegativeZero = (cents: number) =>
+  Math.round(cents) === 0 ? 0 : cents;
 export const money = (cents: number) =>
   new Intl.NumberFormat("en-US", {
     style: "currency",
     currency: "USD",
     minimumFractionDigits: 2,
-  }).format(cents / 100);
+  }).format(nonNegativeZero(cents) / 100);
 export const shortMoney = (cents: number) =>
   new Intl.NumberFormat("en-US", {
     style: "currency",
     currency: "USD",
     notation: "compact",
     maximumFractionDigits: 1,
-  }).format(cents / 100);
+  }).format(nonNegativeZero(cents) / 100);
 export const inScope = (s: DemoState, x: { entity: string; date?: string }) =>
   x.entity === s.entity &&
   (!x.date || s.period === "all" || x.date.startsWith(s.period));

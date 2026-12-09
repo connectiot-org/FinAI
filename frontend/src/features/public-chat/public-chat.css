@@ -18,6 +18,7 @@
 }
 .model-assistant .public-chat-models label:first-child {
   flex-grow: 2;
+  flex-basis: 260px;
 }
 .model-assistant .public-chat-models :is(input, select) {
   display: block;

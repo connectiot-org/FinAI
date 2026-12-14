@@ -395,14 +395,6 @@ export function MarketingLayout() {
             <a href={officialContactHref("FinAI inquiry from the footer")}>
               {OFFICIAL_EMAIL_LABEL}
             </a>
-            <a
-              href="https://github.com/connectiot-org/FinAI"
-              target="_blank"
-              rel="noreferrer"
-            >
-              GitHub
-              <ArrowUpRight size={10} />
-            </a>
           </div>
         </div>
         <div className="marketing-footer-bottom">

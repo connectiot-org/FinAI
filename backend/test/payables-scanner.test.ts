@@ -125,3 +125,63 @@ test("controlled ClamAV protocol verifies framing, clean/infected verdicts and s
     await close(server);
   }
 });
+test("strict framing: a reply that ends without the NUL terminator never authorizes a clean verdict", async () => {
+  // F04 regression (December 2026 hardening). clamd terminates every record
+  // with a NUL byte. Before the fix, a connection that ended cleanly WITHOUT
+  // the terminator resolved the reply as-is — so a truncated "stream: OK"
+  // missing only its NUL could authorize a clean document state. The scanner
+  // must treat the unterminated reply as a protocol error and quarantine.
+  const mode = {
+    verdict: "unterminated" as
+      "unterminated" | "partial" | "version" | "recovered",
+  };
+  const server = createServer((socket) => {
+    socket.on("error", () => {});
+    socket.on("data", (chunk) => {
+      if (chunk.subarray(0, 9).toString() === "zVERSION\0") {
+        if (mode.verdict === "version")
+          socket.end("ClamAV 1.5.1/12345"); // no NUL
+        else socket.end(`ClamAV 1.5.1/12345/${new Date().toUTCString()}\0`);
+        return;
+      }
+      if (chunk.subarray(0, 10).toString() === "zINSTREAM\0") {
+        if (mode.verdict === "unterminated")
+          socket.end("stream: OK"); // missing NUL
+        else if (mode.verdict === "partial")
+          socket.end("stre"); // cut mid-reply
+        else socket.end("stream: OK\0");
+      }
+    });
+  });
+  try {
+    await new Promise<void>((resolve) =>
+      server.listen(0, "127.0.0.1", resolve),
+    );
+    const scanner = new ClamAvScanner({
+      AP_CLAMD_HOST: "127.0.0.1",
+      AP_CLAMD_PORT: String((server.address() as { port: number }).port),
+    });
+    // The historical defect: an unterminated "stream: OK" was accepted clean.
+    assert.equal(
+      (await scanner.scan(Buffer.from("doc"))).status,
+      "quarantined",
+    );
+    mode.verdict = "partial";
+    assert.equal(
+      (await scanner.scan(Buffer.from("doc"))).status,
+      "quarantined",
+    );
+    mode.verdict = "version";
+    assert.equal(
+      (await scanner.scan(Buffer.from("doc"))).status,
+      "quarantined",
+    );
+    // Recovery: a well-formed framed reply scans clean again.
+    mode.verdict = "recovered";
+    const recovered = await scanner.scan(Buffer.from("doc"));
+    assert.equal(recovered.status, "clean");
+    assert.ok(recovered.scannedAt);
+  } finally {
+    await close(server);
+  }
+});

@@ -1,0 +1,394 @@
+path	risk_class	review_status	execution_required	relevant_tests
+.editorconfig	low	cataloged; runtime-verified via suites	no	
+.env.example	low	cataloged; runtime-verified via suites	no	
+.github/pull_request_template.md	low	automated checks (lint/typecheck/build/catalog)	no	
+.github/workflows/checklist-release.yml	low	cataloged; runtime-verified via suites	no	
+.github/workflows/payables.yml	low	cataloged; runtime-verified via suites	no	
+.gitignore	low	cataloged; runtime-verified via suites	no	
+.nvmrc	low	cataloged; runtime-verified via suites	no	
+AGENTS.md	low	automated checks (lint/typecheck/build/catalog)	no	
+README.md	low	automated checks (lint/typecheck/build/catalog)	no	
+api/proxy.ts	low	cataloged; runtime-verified via suites	transitively via builds/suites	
+backend/.dockerignore	low	cataloged; runtime-verified via suites	no	
+backend/.env.example	low	cataloged; runtime-verified via suites	no	
+backend/.gitignore	low	cataloged; runtime-verified via suites	no	
+backend/AGENTS.md	low	automated checks (lint/typecheck/build/catalog)	no	
+backend/ASSISTANT.md	low	automated checks (lint/typecheck/build/catalog)	no	
+backend/Dockerfile	low	cataloged; runtime-verified via suites	no	
+backend/HANDOFF.md	low	automated checks (lint/typecheck/build/catalog)	no	
+backend/PAYABLES.md	low	automated checks (lint/typecheck/build/catalog)	no	
+backend/README.md	low	automated checks (lint/typecheck/build/catalog)	no	
+backend/RECEIVABLES.md	low	automated checks (lint/typecheck/build/catalog)	no	
+backend/RELEASE.md	low	automated checks (lint/typecheck/build/catalog)	no	
+backend/WORKSPACE.md	low	automated checks (lint/typecheck/build/catalog)	no	
+backend/compose.production.yaml	low	cataloged; runtime-verified via suites	no	
+backend/compose.yaml	low	cataloged; runtime-verified via suites	no	
+backend/eslint.config.mjs	low	cataloged; runtime-verified via suites	transitively via builds/suites	
+backend/package-lock.json	low	automated checks (lint/typecheck/build/catalog)	no	
+backend/package.json	low	automated checks (lint/typecheck/build/catalog)	no	
+backend/prisma/migrations/202610190001_checklist/migration.sql	high	cataloged; runtime-verified via suites	no	
+backend/prisma/migrations/202610210001_sessions/migration.sql	high	cataloged; runtime-verified via suites	no	
+backend/prisma/migrations/202610220001_subscription_renewals/migration.sql	high	cataloged; runtime-verified via suites	no	
+backend/prisma/migrations/202610240001_receivable_snapshots/migration.sql	high	cataloged; runtime-verified via suites	no	
+backend/prisma/migrations/202610240002_workspace_operations/migration.sql	high	cataloged; runtime-verified via suites	no	
+backend/prisma/migrations/202610250001_assistant/migration.sql	high	cataloged; runtime-verified via suites	no	
+backend/prisma/migrations/202610250002_assistant_deletion_receipts/migration.sql	high	cataloged; runtime-verified via suites	no	
+backend/prisma/migrations/202611030001_payables/migration.sql	high	cataloged; runtime-verified via suites	no	
+backend/prisma/migrations/202611130001_paid_customer_access/migration.sql	high	cataloged; runtime-verified via suites	no	
+backend/prisma/migrations/202611130002_public_datasets/migration.sql	high	cataloged; runtime-verified via suites	no	
+backend/prisma/migrations/202611140001_organisation_login_codes/migration.sql	high	cataloged; runtime-verified via suites	no	
+backend/prisma/migrations/migration_lock.toml	high	cataloged; runtime-verified via suites	no	
+backend/prisma/schema.prisma	high	cataloged; runtime-verified via suites	no	
+backend/prisma/seed.ts	high	cataloged; runtime-verified via suites	transitively via builds/suites	
+backend/scripts/accounts.mts	low	cataloged; runtime-verified via suites	transitively via builds/suites	
+backend/scripts/build-local-prisma.sh	low	cataloged; runtime-verified via suites	no	
+backend/scripts/cleanup.mts	low	cataloged; runtime-verified via suites	transitively via builds/suites	
+backend/scripts/customer-access.mts	low	cataloged; runtime-verified via suites	transitively via builds/suites	
+backend/scripts/evaluate-assistant.mts	low	cataloged; runtime-verified via suites	transitively via builds/suites	
+backend/scripts/import-ledger.mts	low	cataloged; runtime-verified via suites	transitively via builds/suites	
+backend/scripts/import-receivables.mts	low	cataloged; runtime-verified via suites	transitively via builds/suites	
+backend/scripts/init-local.mjs	low	cataloged; runtime-verified via suites	transitively via builds/suites	
+backend/scripts/payables-api-journey.mts	low	cataloged; runtime-verified via suites	transitively via builds/suites	
+backend/scripts/payables-storage-check.sh	low	cataloged; runtime-verified via suites	no	
+backend/scripts/restore-rehearsal.sh	low	cataloged; runtime-verified via suites	no	
+backend/scripts/workspace-admin.mts	low	cataloged; runtime-verified via suites	transitively via builds/suites	
+backend/src/app.ts	medium	deep-reviewed this run	transitively via builds/suites	
+backend/src/assistant/controller.ts	medium	cataloged; runtime-verified via suites	transitively via builds/suites	
+backend/src/assistant/facts.ts	medium	cataloged; runtime-verified via suites	transitively via builds/suites	
+backend/src/assistant/provider.ts	medium	cataloged; runtime-verified via suites	transitively via builds/suites	
+backend/src/assistant/service.ts	medium	cataloged; runtime-verified via suites	transitively via builds/suites	
+backend/src/assistant/validation.ts	medium	cataloged; runtime-verified via suites	transitively via builds/suites	
+backend/src/audit.ts	medium	cataloged; runtime-verified via suites	transitively via builds/suites	
+backend/src/auth.ts	high	cataloged; runtime-verified via suites	transitively via builds/suites	
+backend/src/checklist.repository.ts	medium	cataloged; runtime-verified via suites	transitively via builds/suites	
+backend/src/checklist.service.ts	medium	cataloged; runtime-verified via suites	transitively via builds/suites	
+backend/src/config.ts	medium	cataloged; runtime-verified via suites	transitively via builds/suites	
+backend/src/customer-access.ts	medium	cataloged; runtime-verified via suites	transitively via builds/suites	
+backend/src/database.ts	medium	cataloged; runtime-verified via suites	transitively via builds/suites	
+backend/src/errors.ts	medium	cataloged; runtime-verified via suites	transitively via builds/suites	
+backend/src/ledger/source.ts	medium	cataloged; runtime-verified via suites	transitively via builds/suites	
+backend/src/main.ts	medium	deep-reviewed this run	transitively via builds/suites	
+backend/src/payables/assistant.ts	high	cataloged; runtime-verified via suites	transitively via builds/suites	
+backend/src/payables/controller.ts	high	cataloged; runtime-verified via suites	transitively via builds/suites	
+backend/src/payables/domain.ts	high	cataloged; runtime-verified via suites	transitively via builds/suites	
+backend/src/payables/scanner.ts	high	deep-reviewed this run	transitively via builds/suites	backend/test/payables-scanner.test.ts
+backend/src/payables/service.ts	high	cataloged; runtime-verified via suites	transitively via builds/suites	
+backend/src/receivables/changes.repository.ts	high	cataloged; runtime-verified via suites	transitively via builds/suites	
+backend/src/receivables/controller.ts	high	cataloged; runtime-verified via suites	transitively via builds/suites	
+backend/src/receivables/detail.controller.ts	high	cataloged; runtime-verified via suites	transitively via builds/suites	
+backend/src/receivables/detail.repository.ts	high	cataloged; runtime-verified via suites	transitively via builds/suites	
+backend/src/receivables/detail.service.ts	high	cataloged; runtime-verified via suites	transitively via builds/suites	
+backend/src/receivables/detail.validation.ts	high	cataloged; runtime-verified via suites	transitively via builds/suites	
+backend/src/receivables/import.controller.ts	high	cataloged; runtime-verified via suites	transitively via builds/suites	
+backend/src/receivables/import.service.ts	high	cataloged; runtime-verified via suites	transitively via builds/suites	
+backend/src/receivables/repository.ts	high	cataloged; runtime-verified via suites	transitively via builds/suites	
+backend/src/receivables/service.ts	high	cataloged; runtime-verified via suites	transitively via builds/suites	
+backend/src/receivables/validation.ts	high	cataloged; runtime-verified via suites	transitively via builds/suites	
+backend/src/subscription.controller.ts	medium	cataloged; runtime-verified via suites	transitively via builds/suites	
+backend/src/subscription.repository.ts	medium	cataloged; runtime-verified via suites	transitively via builds/suites	
+backend/src/subscription.service.ts	medium	cataloged; runtime-verified via suites	transitively via builds/suites	
+backend/src/subscription.validation.ts	medium	cataloged; runtime-verified via suites	transitively via builds/suites	
+backend/src/validation.ts	medium	cataloged; runtime-verified via suites	transitively via builds/suites	
+backend/src/workspace/controller.ts	high	cataloged; runtime-verified via suites	transitively via builds/suites	
+backend/src/workspace/permissions.ts	high	cataloged; runtime-verified via suites	transitively via builds/suites	
+backend/src/workspace/service.ts	high	cataloged; runtime-verified via suites	transitively via builds/suites	
+backend/test/assistant.test.ts	medium	executed/verified via suites	yes	
+backend/test/checklist.test.ts	medium	executed/verified via suites	yes	
+backend/test/config.test.ts	medium	executed/verified via suites	yes	
+backend/test/google-auth.test.ts	medium	executed/verified via suites	yes	
+backend/test/invoice-assistant.test.ts	medium	executed/verified via suites	yes	
+backend/test/paid-access.test.ts	medium	executed/verified via suites	yes	
+backend/test/payables-domain.test.ts	medium	executed/verified via suites	yes	
+backend/test/payables-scanner.test.ts	medium	deep-reviewed this run	yes	backend/test/payables-scanner.test.ts
+backend/test/payables.test.ts	medium	executed/verified via suites	yes	
+backend/test/receivables-changes.test.ts	medium	executed/verified via suites	yes	
+backend/test/receivables.test.ts	medium	executed/verified via suites	yes	
+backend/tsconfig.json	low	automated checks (lint/typecheck/build/catalog)	no	
+context/README.md	low	automated checks (lint/typecheck/build/catalog)	no	
+context/agent-boundaries.md	low	automated checks (lint/typecheck/build/catalog)	no	
+context/assistant-engineering-review.md	low	automated checks (lint/typecheck/build/catalog)	no	
+context/assistant-inline-ui.md	low	automated checks (lint/typecheck/build/catalog)	no	
+context/assistant-model-selection.md	low	automated checks (lint/typecheck/build/catalog)	no	
+context/assistant-production-hardening.md	low	automated checks (lint/typecheck/build/catalog)	no	
+context/assistant-production.md	low	automated checks (lint/typecheck/build/catalog)	no	
+context/backend-design.md	low	automated checks (lint/typecheck/build/catalog)	no	
+context/copy-release.md	low	automated checks (lint/typecheck/build/catalog)	no	
+context/final-assistant-qa.md	low	automated checks (lint/typecheck/build/catalog)	no	
+context/final-product-review.md	low	automated checks (lint/typecheck/build/catalog)	no	
+context/final-review-inventory.tsv	low	cataloged; runtime-verified via suites	no	
+context/invoice-assistant-release.md	low	automated checks (lint/typecheck/build/catalog)	no	
+context/invoice-workspace-refresh.md	low	automated checks (lint/typecheck/build/catalog)	no	
+context/login-entry.md	low	automated checks (lint/typecheck/build/catalog)	no	
+context/login-password-security.md	low	automated checks (lint/typecheck/build/catalog)	no	
+context/payables-invoices.md	low	automated checks (lint/typecheck/build/catalog)	no	
+context/payables-verification.md	low	automated checks (lint/typecheck/build/catalog)	no	
+context/production-invoice-entry.md	low	automated checks (lint/typecheck/build/catalog)	no	
+context/production-verification.md	low	automated checks (lint/typecheck/build/catalog)	no	
+context/production-workspace.md	low	automated checks (lint/typecheck/build/catalog)	no	
+context/progress.md	low	automated checks (lint/typecheck/build/catalog)	no	
+context/project-state.md	low	automated checks (lint/typecheck/build/catalog)	no	
+context/provisioned-login.md	low	automated checks (lint/typecheck/build/catalog)	no	
+context/public-free-chat.md	low	automated checks (lint/typecheck/build/catalog)	no	
+context/receivables-changes.md	low	automated checks (lint/typecheck/build/catalog)	no	
+context/receivables-production.md	low	automated checks (lint/typecheck/build/catalog)	no	
+context/release-signoff-inventory.tsv	low	cataloged; runtime-verified via suites	no	
+context/release-signoff.md	low	automated checks (lint/typecheck/build/catalog)	no	
+context/request-demo-release.md	low	automated checks (lint/typecheck/build/catalog)	no	
+context/review.md	low	automated checks (lint/typecheck/build/catalog)	no	
+context/roadmap.md	low	automated checks (lint/typecheck/build/catalog)	no	
+context/subscriptions.md	low	automated checks (lint/typecheck/build/catalog)	no	
+context/vercel-same-project.md	low	automated checks (lint/typecheck/build/catalog)	no	
+context/workspace-route-protection.md	low	automated checks (lint/typecheck/build/catalog)	no	
+contracts/README.md	medium	automated checks (lint/typecheck/build/catalog)	no	
+contracts/assistant.md	medium	automated checks (lint/typecheck/build/catalog)	no	
+contracts/assistant.openapi.yaml	medium	cataloged; runtime-verified via suites	no	
+contracts/assistant.schema.json	medium	automated checks (lint/typecheck/build/catalog)	no	
+contracts/examples/assistant-ledger.synthetic.json	medium	automated checks (lint/typecheck/build/catalog)	no	
+contracts/generate-payables.mts	medium	cataloged; runtime-verified via suites	transitively via builds/suites	
+contracts/invoice-assistant.md	medium	automated checks (lint/typecheck/build/catalog)	no	
+contracts/invoice-assistant.schema.json	medium	automated checks (lint/typecheck/build/catalog)	no	
+contracts/ledger.md	medium	automated checks (lint/typecheck/build/catalog)	no	
+contracts/ledger.schema.json	medium	automated checks (lint/typecheck/build/catalog)	no	
+contracts/openapi.yaml	medium	cataloged; runtime-verified via suites	no	
+contracts/payables-examples/bill.json	medium	automated checks (lint/typecheck/build/catalog)	no	
+contracts/payables.md	medium	automated checks (lint/typecheck/build/catalog)	no	
+contracts/payables.openapi.json	medium	automated checks (lint/typecheck/build/catalog)	no	
+contracts/public-chat.md	medium	automated checks (lint/typecheck/build/catalog)	no	
+contracts/public-chat.schema.json	medium	automated checks (lint/typecheck/build/catalog)	no	
+contracts/receivables-detail.openapi.yaml	medium	cataloged; runtime-verified via suites	no	
+contracts/receivables-examples/changes-basic.json	medium	automated checks (lint/typecheck/build/catalog)	no	
+contracts/receivables-examples/import-v1.json	medium	automated checks (lint/typecheck/build/catalog)	no	
+contracts/receivables.openapi.yaml	medium	cataloged; runtime-verified via suites	no	
+contracts/reporting-source-proposal.md	medium	automated checks (lint/typecheck/build/catalog)	no	
+contracts/requirements.txt	medium	cataloged; runtime-verified via suites	no	
+contracts/subscriptions.openapi.yaml	medium	cataloged; runtime-verified via suites	no	
+contracts/validate_assistant.mjs	medium	cataloged; runtime-verified via suites	transitively via builds/suites	
+contracts/validate_examples.py	medium	cataloged; runtime-verified via suites	no	
+contracts/validate_payables.mjs	medium	cataloged; runtime-verified via suites	transitively via builds/suites	
+contracts/validate_public_chat.mjs	medium	cataloged; runtime-verified via suites	transitively via builds/suites	
+contracts/validate_receivables.py	medium	cataloged; runtime-verified via suites	no	
+contracts/validate_receivables_detail.py	medium	cataloged; runtime-verified via suites	no	
+contracts/validate_subscriptions.py	medium	cataloged; runtime-verified via suites	no	
+contracts/workspace.openapi.yaml	medium	cataloged; runtime-verified via suites	no	
+docs/AUDIT.md	low	automated checks (lint/typecheck/build/catalog)	no	
+docs/CI_COVERAGE.md	low	automated checks (lint/typecheck/build/catalog)	no	
+docs/PRODUCTION_API_OUTAGE_RUNBOOK.md	low	automated checks (lint/typecheck/build/catalog)	no	
+docs/PRODUCTION_GAPS.md	low	automated checks (lint/typecheck/build/catalog)	no	
+docs/PRODUCTION_TODO.md	low	automated checks (lint/typecheck/build/catalog)	no	
+docs/RELEASE_CHECKLIST.md	low	automated checks (lint/typecheck/build/catalog)	no	
+docs/architecture.md	low	automated checks (lint/typecheck/build/catalog)	no	
+docs/feature-map.md	low	automated checks (lint/typecheck/build/catalog)	no	
+docs/refactor/baseline.md	low	automated checks (lint/typecheck/build/catalog)	no	
+docs/refactor/move-map.md	low	automated checks (lint/typecheck/build/catalog)	no	
+docs/refactor/observations.md	low	automated checks (lint/typecheck/build/catalog)	no	
+docs/repository-guide.md	low	automated checks (lint/typecheck/build/catalog)	no	
+frontend/.gitattributes	low	cataloged; runtime-verified via suites	no	
+frontend/.gitignore	low	cataloged; runtime-verified via suites	no	
+frontend/AGENTS.md	low	automated checks (lint/typecheck/build/catalog)	no	
+frontend/README.md	low	automated checks (lint/typecheck/build/catalog)	no	
+frontend/api/proxy.ts	medium	cataloged; runtime-verified via suites	transitively via builds/suites	
+frontend/docs/assistant-production.md	low	automated checks (lint/typecheck/build/catalog)	no	
+frontend/docs/assistant.md	low	automated checks (lint/typecheck/build/catalog)	no	
+frontend/docs/checklist.md	low	automated checks (lint/typecheck/build/catalog)	no	
+frontend/docs/content-ui-review.md	low	automated checks (lint/typecheck/build/catalog)	no	
+frontend/docs/content-ui-validation.json	low	automated checks (lint/typecheck/build/catalog)	no	
+frontend/docs/homepage-validation.json	low	automated checks (lint/typecheck/build/catalog)	no	
+frontend/docs/implementation-plan.md	low	automated checks (lint/typecheck/build/catalog)	no	
+frontend/docs/outstanding-customers.md	low	automated checks (lint/typecheck/build/catalog)	no	
+frontend/docs/production-validation.json	low	automated checks (lint/typecheck/build/catalog)	no	
+frontend/docs/production-workspace.md	low	automated checks (lint/typecheck/build/catalog)	no	
+frontend/docs/progress.md	low	automated checks (lint/typecheck/build/catalog)	no	
+frontend/docs/rea-section-comparison.json	low	automated checks (lint/typecheck/build/catalog)	no	
+frontend/docs/rea-validation.json	low	automated checks (lint/typecheck/build/catalog)	no	
+frontend/docs/rea-workflow.md	low	automated checks (lint/typecheck/build/catalog)	no	
+frontend/docs/receivables-changes.md	low	automated checks (lint/typecheck/build/catalog)	no	
+frontend/docs/reference-assets.md	low	automated checks (lint/typecheck/build/catalog)	no	
+frontend/docs/reference-map.md	low	automated checks (lint/typecheck/build/catalog)	no	
+frontend/docs/reference/capture-metadata.json	low	automated checks (lint/typecheck/build/catalog)	no	
+frontend/docs/reference/computed-home-1440.json	low	automated checks (lint/typecheck/build/catalog)	no	
+frontend/docs/reference/rillet-home-1440-top.png	low	cataloged; runtime-verified via suites	no	
+frontend/docs/reference/rillet-home-390-top.png	low	cataloged; runtime-verified via suites	no	
+frontend/docs/route-matrix.md	low	automated checks (lint/typecheck/build/catalog)	no	
+frontend/docs/screenshots/accounting-journals-J-INV-1001-1440.png	low	cataloged; runtime-verified via suites	no	
+frontend/docs/screenshots/accounting-ledger-1440.png	low	cataloged; runtime-verified via suites	no	
+frontend/docs/screenshots/content-review-desktop.png	low	cataloged; runtime-verified via suites	no	
+frontend/docs/screenshots/content-review-mobile.png	low	cataloged; runtime-verified via suites	no	
+frontend/docs/screenshots/homepage-1024-top.png	low	cataloged; runtime-verified via suites	no	
+frontend/docs/screenshots/homepage-1024.png	low	cataloged; runtime-verified via suites	no	
+frontend/docs/screenshots/homepage-1280-top.png	low	cataloged; runtime-verified via suites	no	
+frontend/docs/screenshots/homepage-1280.png	low	cataloged; runtime-verified via suites	no	
+frontend/docs/screenshots/homepage-1440-top.png	low	cataloged; runtime-verified via suites	no	
+frontend/docs/screenshots/homepage-1440.png	low	cataloged; runtime-verified via suites	no	
+frontend/docs/screenshots/homepage-390-top.png	low	cataloged; runtime-verified via suites	no	
+frontend/docs/screenshots/homepage-390.png	low	cataloged; runtime-verified via suites	no	
+frontend/docs/screenshots/journal-editor-390.png	low	cataloged; runtime-verified via suites	no	
+frontend/docs/screenshots/overview-1024.png	low	cataloged; runtime-verified via suites	no	
+frontend/docs/screenshots/overview-1280.png	low	cataloged; runtime-verified via suites	no	
+frontend/docs/screenshots/overview-1440.png	low	cataloged; runtime-verified via suites	no	
+frontend/docs/screenshots/overview-390.png	low	cataloged; runtime-verified via suites	no	
+frontend/docs/screenshots/print-balance-sheet.png	low	cataloged; runtime-verified via suites	no	
+frontend/docs/screenshots/product-ledger-1440.png	low	cataloged; runtime-verified via suites	no	
+frontend/docs/screenshots/product-ledger-390.png	low	cataloged; runtime-verified via suites	no	
+frontend/docs/screenshots/receivables-invoices-INV-1001-1440.png	low	cataloged; runtime-verified via suites	no	
+frontend/docs/screenshots/reports-balance-sheet-1440.png	low	cataloged; runtime-verified via suites	no	
+frontend/docs/subscriptions.md	low	automated checks (lint/typecheck/build/catalog)	no	
+frontend/docs/vercel.md	low	automated checks (lint/typecheck/build/catalog)	no	
+frontend/eslint.config.js	low	cataloged; runtime-verified via suites	no	
+frontend/index.html	low	cataloged; runtime-verified via suites	no	
+frontend/package-lock.json	low	automated checks (lint/typecheck/build/catalog)	no	
+frontend/package.json	low	automated checks (lint/typecheck/build/catalog)	no	
+frontend/playwright.assistant-production.config.ts	low	cataloged; runtime-verified via suites	transitively via builds/suites	
+frontend/playwright.assistant.config.ts	low	cataloged; runtime-verified via suites	transitively via builds/suites	
+frontend/playwright.checklist.config.ts	low	cataloged; runtime-verified via suites	transitively via builds/suites	
+frontend/playwright.config.ts	low	cataloged; runtime-verified via suites	transitively via builds/suites	
+frontend/playwright.invoice-demo.config.ts	low	cataloged; runtime-verified via suites	transitively via builds/suites	
+frontend/playwright.payables-integration.config.ts	low	cataloged; runtime-verified via suites	transitively via builds/suites	
+frontend/playwright.payables.config.ts	low	cataloged; runtime-verified via suites	transitively via builds/suites	
+frontend/playwright.public-chat.config.ts	low	cataloged; runtime-verified via suites	transitively via builds/suites	
+frontend/playwright.receivables-production.config.ts	low	cataloged; runtime-verified via suites	transitively via builds/suites	
+frontend/playwright.receivables.config.ts	low	cataloged; runtime-verified via suites	transitively via builds/suites	
+frontend/playwright.session.config.ts	low	cataloged; runtime-verified via suites	transitively via builds/suites	
+frontend/playwright.subscriptions.config.ts	low	cataloged; runtime-verified via suites	transitively via builds/suites	
+frontend/playwright.vercel.config.ts	low	cataloged; runtime-verified via suites	transitively via builds/suites	
+frontend/playwright.workspace-production.config.ts	low	cataloged; runtime-verified via suites	transitively via builds/suites	
+frontend/playwright.workspace.config.ts	low	cataloged; runtime-verified via suites	transitively via builds/suites	
+frontend/public/404.html	low	deep-reviewed this run	no	
+frontend/public/favicon.svg	low	automated checks (lint/typecheck/build/catalog)	no	
+frontend/public/visuals/finai-city.svg	low	automated checks (lint/typecheck/build/catalog)	no	
+frontend/scripts/assistant-provider-fixture.ts	low	cataloged; runtime-verified via suites	transitively via builds/suites	
+frontend/scripts/build-invoice-demo.mjs	low	cataloged; runtime-verified via suites	transitively via builds/suites	
+frontend/scripts/capture-rillet-reference.py	low	cataloged; runtime-verified via suites	no	
+frontend/scripts/check-assets.ts	low	cataloged; runtime-verified via suites	transitively via builds/suites	
+frontend/scripts/check-repository.mjs	low	cataloged; runtime-verified via suites	transitively via builds/suites	
+frontend/scripts/check-repository.test.mjs	low	executed/verified via suites	yes	
+frontend/scripts/payables-fixture.ts	low	cataloged; runtime-verified via suites	transitively via builds/suites	
+frontend/scripts/payables-pdf.ts	low	cataloged; runtime-verified via suites	transitively via builds/suites	
+frontend/scripts/payables-transport.test.ts	low	executed/verified via suites	yes	
+frontend/scripts/provision-account.mjs	low	cataloged; runtime-verified via suites	transitively via builds/suites	
+frontend/scripts/rea-ui-audit.mjs	low	cataloged; runtime-verified via suites	transitively via builds/suites	
+frontend/scripts/serve-invoice-demo.mjs	low	cataloged; runtime-verified via suites	transitively via builds/suites	
+frontend/scripts/session-fixture.ts	low	cataloged; runtime-verified via suites	transitively via builds/suites	
+frontend/scripts/smoke-hosted.mjs	low	cataloged; runtime-verified via suites	transitively via builds/suites	
+frontend/scripts/smoke-hosted.test.mjs	low	executed/verified via suites	yes	
+frontend/scripts/subscriptions-fixture.ts	low	cataloged; runtime-verified via suites	transitively via builds/suites	
+frontend/scripts/vercel-build.mjs	low	deep-reviewed this run	transitively via builds/suites	scripts/bundle-credential-guard.test.mjs; npm run test:repository
+frontend/server/embedded.ts	medium	cataloged; runtime-verified via suites	transitively via builds/suites	
+frontend/server/public-chat.ts	medium	deep-reviewed this run	transitively via builds/suites	
+frontend/server/request-body.ts	medium	cataloged; runtime-verified via suites	transitively via builds/suites	
+frontend/src/app/RouteError.tsx	low	cataloged; runtime-verified via suites	transitively via builds/suites	
+frontend/src/app/Shell.tsx	low	cataloged; runtime-verified via suites	transitively via builds/suites	
+frontend/src/app/navigation.ts	low	cataloged; runtime-verified via suites	transitively via builds/suites	
+frontend/src/app/router.tsx	low	cataloged; runtime-verified via suites	transitively via builds/suites	
+frontend/src/components/GoogleSignIn.tsx	medium	cataloged; runtime-verified via suites	transitively via builds/suites	
+frontend/src/components/RequireWorkspaceSession.tsx	medium	deep-reviewed this run	transitively via builds/suites	
+frontend/src/components/SessionGate.tsx	medium	deep-reviewed this run	transitively via builds/suites	
+frontend/src/components/shared/BrandMark.tsx	medium	cataloged; runtime-verified via suites	transitively via builds/suites	
+frontend/src/components/shared/Common.tsx	medium	cataloged; runtime-verified via suites	transitively via builds/suites	
+frontend/src/components/shared/FinanceSnapshot.tsx	medium	cataloged; runtime-verified via suites	transitively via builds/suites	
+frontend/src/components/shared/Table.tsx	medium	cataloged; runtime-verified via suites	transitively via builds/suites	
+frontend/src/components/shared/useUnsaved.tsx	medium	cataloged; runtime-verified via suites	transitively via builds/suites	
+frontend/src/components/ui/index.tsx	medium	cataloged; runtime-verified via suites	transitively via builds/suites	
+frontend/src/demo/seed.ts	low	cataloged; runtime-verified via suites	transitively via builds/suites	
+frontend/src/demo/selectors.ts	low	cataloged; runtime-verified via suites	transitively via builds/suites	
+frontend/src/features/Accounting.tsx	low	cataloged; runtime-verified via suites	transitively via builds/suites	
+frontend/src/features/Administration.tsx	low	cataloged; runtime-verified via suites	transitively via builds/suites	
+frontend/src/features/Assistant.tsx	low	cataloged; runtime-verified via suites	transitively via builds/suites	
+frontend/src/features/Close.tsx	low	cataloged; runtime-verified via suites	transitively via builds/suites	
+frontend/src/features/LegacyAssistant.tsx	low	cataloged; runtime-verified via suites	transitively via builds/suites	
+frontend/src/features/Operations.tsx	low	cataloged; runtime-verified via suites	transitively via builds/suites	
+frontend/src/features/Overview.tsx	low	cataloged; runtime-verified via suites	transitively via builds/suites	
+frontend/src/features/Reports.tsx	low	cataloged; runtime-verified via suites	transitively via builds/suites	
+frontend/src/features/assistant/Assistant.tsx	low	cataloged; runtime-verified via suites	transitively via builds/suites	
+frontend/src/features/assistant/InvoiceAction.tsx	low	cataloged; runtime-verified via suites	transitively via builds/suites	
+frontend/src/features/assistant/LedgerSource.tsx	low	cataloged; runtime-verified via suites	transitively via builds/suites	
+frontend/src/features/assistant/OperationalSource.tsx	low	cataloged; runtime-verified via suites	transitively via builds/suites	
+frontend/src/features/assistant/api.ts	low	cataloged; runtime-verified via suites	transitively via builds/suites	
+frontend/src/features/assistant/assistant.css	low	automated checks (lint/typecheck/build/catalog)	no	
+frontend/src/features/checklist/MonthlyChecklist.tsx	low	cataloged; runtime-verified via suites	transitively via builds/suites	
+frontend/src/features/checklist/api.ts	low	cataloged; runtime-verified via suites	transitively via builds/suites	
+frontend/src/features/checklist/checklist.css	low	automated checks (lint/typecheck/build/catalog)	no	
+frontend/src/features/marketing/LogIn.tsx	medium	deep-reviewed this run	transitively via builds/suites	tests/marketing.spec.ts login cases; tests/sign-in.ts
+frontend/src/features/marketing/Marketing.tsx	medium	deep-reviewed this run	transitively via builds/suites	tests/marketing.spec.ts
+frontend/src/features/marketing/ProductDetails.tsx	medium	cataloged; runtime-verified via suites	transitively via builds/suites	tests/marketing.spec.ts
+frontend/src/features/marketing/ProductPreview.tsx	medium	cataloged; runtime-verified via suites	transitively via builds/suites	tests/marketing.spec.ts
+frontend/src/features/marketing/ReferenceHome.tsx	medium	cataloged; runtime-verified via suites	transitively via builds/suites	tests/marketing.spec.ts
+frontend/src/features/marketing/RequestDemo.tsx	medium	deep-reviewed this run	transitively via builds/suites	tests/marketing.spec.ts
+frontend/src/features/marketing/content.ts	medium	cataloged; runtime-verified via suites	transitively via builds/suites	tests/marketing.spec.ts
+frontend/src/features/marketing/demo.ts	medium	cataloged; runtime-verified via suites	transitively via builds/suites	tests/marketing.spec.ts
+frontend/src/features/marketing/motion.tsx	medium	cataloged; runtime-verified via suites	transitively via builds/suites	tests/marketing.spec.ts
+frontend/src/features/payables/DevelopmentPayables.tsx	low	cataloged; runtime-verified via suites	transitively via builds/suites	
+frontend/src/features/payables/Payables.tsx	low	cataloged; runtime-verified via suites	transitively via builds/suites	
+frontend/src/features/payables/PdfPreview.tsx	low	cataloged; runtime-verified via suites	transitively via builds/suites	
+frontend/src/features/payables/api.ts	low	cataloged; runtime-verified via suites	transitively via builds/suites	
+frontend/src/features/payables/development-store.ts	low	cataloged; runtime-verified via suites	transitively via builds/suites	
+frontend/src/features/payables/payables.css	low	automated checks (lint/typecheck/build/catalog)	no	
+frontend/src/features/payables/schemas.ts	low	cataloged; runtime-verified via suites	transitively via builds/suites	
+frontend/src/features/public-chat/PublicChat.tsx	low	cataloged; runtime-verified via suites	transitively via builds/suites	
+frontend/src/features/public-chat/public-chat.css	low	automated checks (lint/typecheck/build/catalog)	no	
+frontend/src/features/receivables/ImportedOutstandingCustomers.tsx	low	cataloged; runtime-verified via suites	transitively via builds/suites	
+frontend/src/features/receivables/OutstandingCustomers.tsx	low	cataloged; runtime-verified via suites	transitively via builds/suites	
+frontend/src/features/receivables/api.ts	low	cataloged; runtime-verified via suites	transitively via builds/suites	
+frontend/src/features/receivables/changes-api.ts	low	cataloged; runtime-verified via suites	transitively via builds/suites	
+frontend/src/features/receivables/changes.ts	low	cataloged; runtime-verified via suites	transitively via builds/suites	
+frontend/src/features/receivables/detail-api.ts	low	cataloged; runtime-verified via suites	transitively via builds/suites	
+frontend/src/features/receivables/format.ts	low	cataloged; runtime-verified via suites	transitively via builds/suites	
+frontend/src/features/receivables/outstanding-customers.css	low	automated checks (lint/typecheck/build/catalog)	no	
+frontend/src/features/receivables/outstandingCustomers.ts	low	cataloged; runtime-verified via suites	transitively via builds/suites	
+frontend/src/features/receivables/source-schema.ts	low	cataloged; runtime-verified via suites	transitively via builds/suites	
+frontend/src/features/subscriptions/SubscriptionRenewals.tsx	low	cataloged; runtime-verified via suites	transitively via builds/suites	
+frontend/src/features/subscriptions/api.ts	low	cataloged; runtime-verified via suites	transitively via builds/suites	
+frontend/src/features/subscriptions/subscriptions.css	low	automated checks (lint/typecheck/build/catalog)	no	
+frontend/src/features/workspace/Administration.tsx	low	cataloged; runtime-verified via suites	transitively via builds/suites	
+frontend/src/features/workspace/ImportChanges.tsx	low	cataloged; runtime-verified via suites	transitively via builds/suites	
+frontend/src/features/workspace/Imports.tsx	low	cataloged; runtime-verified via suites	transitively via builds/suites	
+frontend/src/features/workspace/ReceivablesRegister.tsx	low	cataloged; runtime-verified via suites	transitively via builds/suites	
+frontend/src/features/workspace/Workspace.tsx	low	cataloged; runtime-verified via suites	transitively via builds/suites	
+frontend/src/features/workspace/context.tsx	low	cataloged; runtime-verified via suites	transitively via builds/suites	
+frontend/src/features/workspace/workspace.css	low	automated checks (lint/typecheck/build/catalog)	no	
+frontend/src/lib/api.ts	medium	cataloged; runtime-verified via suites	transitively via builds/suites	
+frontend/src/lib/asset-recovery.ts	medium	cataloged; runtime-verified via suites	transitively via builds/suites	
+frontend/src/lib/provisioned-credentials.ts	medium	deep-reviewed this run	transitively via builds/suites	tests/marketing.spec.ts login cases; tests/sign-in.ts
+frontend/src/lib/session.ts	medium	deep-reviewed this run	transitively via builds/suites	
+frontend/src/lib/workspace-access.ts	medium	deep-reviewed this run	transitively via builds/suites	tests/marketing.spec.ts login cases; tests/sign-in.ts
+frontend/src/lib/workspace-session.ts	medium	deep-reviewed this run	transitively via builds/suites	
+frontend/src/main.tsx	low	cataloged; runtime-verified via suites	transitively via builds/suites	
+frontend/src/store/index.ts	low	cataloged; runtime-verified via suites	transitively via builds/suites	
+frontend/src/styles/global.css	low	automated checks (lint/typecheck/build/catalog)	no	
+frontend/src/styles/log-in.css	low	automated checks (lint/typecheck/build/catalog)	no	
+frontend/src/styles/marketing.css	low	automated checks (lint/typecheck/build/catalog)	no	tests/marketing.spec.ts
+frontend/src/styles/motion.css	low	automated checks (lint/typecheck/build/catalog)	no	
+frontend/src/styles/product-reference.css	low	automated checks (lint/typecheck/build/catalog)	no	
+frontend/src/styles/reference-home.css	low	automated checks (lint/typecheck/build/catalog)	no	
+frontend/src/styles/request-demo.css	low	automated checks (lint/typecheck/build/catalog)	no	
+frontend/src/styles/workspace-reference.css	low	automated checks (lint/typecheck/build/catalog)	no	
+frontend/src/types/domain.ts	low	cataloged; runtime-verified via suites	transitively via builds/suites	
+frontend/tests/assistant-production.spec.ts	low	executed/verified via suites	yes	
+frontend/tests/assistant.spec.ts	low	executed/verified via suites	yes	
+frontend/tests/checklist.spec.ts	low	executed/verified via suites	yes	
+frontend/tests/copy-demo.spec.ts	low	executed/verified via suites	yes	
+frontend/tests/e2e-account.ts	low	executed/verified via suites	yes	
+frontend/tests/fixtures/close-evidence.pdf	low	executed/verified via suites	yes	
+frontend/tests/marketing.spec.ts	low	executed/verified via suites	yes	tests/marketing.spec.ts
+frontend/tests/outstanding-customers.spec.ts	low	executed/verified via suites	yes	
+frontend/tests/payables-development.spec.ts	low	executed/verified via suites	yes	
+frontend/tests/payables-integration.spec.ts	low	executed/verified via suites	yes	
+frontend/tests/payables-ui.spec.ts	low	executed/verified via suites	yes	
+frontend/tests/public-chat.spec.ts	low	executed/verified via suites	yes	
+frontend/tests/receivables-api.spec.ts	low	executed/verified via suites	yes	
+frontend/tests/receivables-configuration.spec.ts	low	executed/verified via suites	yes	
+frontend/tests/receivables-production.spec.ts	low	executed/verified via suites	yes	
+frontend/tests/session-production.spec.ts	low	executed/verified via suites	yes	
+frontend/tests/sign-in.ts	low	executed/verified via suites	yes	
+frontend/tests/subscriptions.spec.ts	low	executed/verified via suites	yes	
+frontend/tests/vercel-backend.spec.ts	low	executed/verified via suites	yes	
+frontend/tests/workflows.spec.ts	low	executed/verified via suites	yes	
+frontend/tests/workspace-changes-production.spec.ts	low	executed/verified via suites	yes	
+frontend/tests/workspace-changes.spec.ts	low	executed/verified via suites	yes	
+frontend/tests/workspace-detail.spec.ts	low	executed/verified via suites	yes	
+frontend/tests/workspace-production.spec.ts	low	executed/verified via suites	yes	
+frontend/tests/workspace.spec.ts	low	executed/verified via suites	yes	
+frontend/tsconfig.json	low	automated checks (lint/typecheck/build/catalog)	no	
+frontend/tsconfig.server.json	low	automated checks (lint/typecheck/build/catalog)	no	
+frontend/vercel.json	low	deep-reviewed this run	no	
+frontend/vite.config.ts	low	cataloged; runtime-verified via suites	transitively via builds/suites	
+vercel.json	low	deep-reviewed this run	no	

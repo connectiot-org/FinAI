@@ -18,8 +18,20 @@ import { useDemo } from "../../store";
 import { money, inScope } from "../../demo/selectors";
 import { ProductPreview } from "./ProductPreview";
 import { ProductDetails } from "./ProductDetails";
-import { products, questions, productNavGroups, type PreviewView } from "./content";
+import {
+  products,
+  questions,
+  productNavGroups,
+  type PreviewView,
+} from "./content";
 import { DEMO_REQUEST_PATH } from "./demo";
+import {
+  CONTACT_DESCRIPTION,
+  CONTACT_PROMPT,
+  OFFICIAL_EMAIL_LABEL,
+  officialContactHref,
+} from "./contact";
+import { ContactLink } from "../../components/shared/ContactLink";
 import { ReferenceHome, PreviewExplorer } from "./ReferenceHome";
 import "../../styles/marketing.css";
 import "../../styles/reference-home.css";
@@ -243,19 +255,17 @@ export function MarketingLayout() {
       )[location.pathname] ||
       "Page unavailable";
     document.title = `${page} · FinAI`;
-    document
-      .querySelector('meta[name="description"]')
-      ?.setAttribute(
-        "content",
-        product?.description ||
-          (
-            {
-              "/request-demo":
-                "Book a tailored FinAI walkthrough. See the connected accounting workspace, close checklist, and FinAI Assistant in action.",
-            } as Record<string, string>
-          )[location.pathname] ||
-          "Explore connected accounting workflows in FinAI. Interactive demo with fictional records, local reviews, and traceable financial statements.",
-      );
+    document.querySelector('meta[name="description"]')?.setAttribute(
+      "content",
+      product?.description ||
+        (
+          {
+            "/request-demo":
+              "Book a tailored FinAI walkthrough. See the connected accounting workspace, close checklist, and FinAI Assistant in action.",
+          } as Record<string, string>
+        )[location.pathname] ||
+        "Explore connected accounting workflows in FinAI. Interactive demo with fictional records, local reviews, and traceable financial statements.",
+    );
   }, [location.pathname]);
   const groups = productNavGroups.map((group) => ({
     title: group.title,
@@ -382,6 +392,9 @@ export function MarketingLayout() {
             <Link to="/about">About FinAI</Link>
             <Link to="/resources#demo-details">Local data and privacy</Link>
             <Link to={DEMO_REQUEST_PATH}>Talk to our team</Link>
+            <a href={officialContactHref("FinAI inquiry from the footer")}>
+              {OFFICIAL_EMAIL_LABEL}
+            </a>
             <a
               href="https://github.com/connectiot-org/FinAI"
               target="_blank"
@@ -467,6 +480,11 @@ export function MarketingLayout() {
             About FinAI
             <ArrowRight size={15} />
           </Link>
+          <a href={officialContactHref("FinAI inquiry from mobile navigation")}>
+            <Building2 size={17} />
+            {OFFICIAL_EMAIL_LABEL}
+            <ArrowRight size={15} />
+          </a>
           <Link to={DEMO_REQUEST_PATH}>
             Request a demo
             <ArrowRight size={15} />
@@ -485,6 +503,13 @@ function CallToAction() {
         Request a demo
         <ArrowRight size={15} />
       </Link>
+      <div className="marketing-contact-cta">
+        <h3>{CONTACT_PROMPT}</h3>
+        <p>
+          {CONTACT_DESCRIPTION}{" "}
+          <ContactLink subject="FinAI inquiry from the website" showCopy />.
+        </p>
+      </div>
     </section>
   );
 }
@@ -551,9 +576,7 @@ export function ProductPage() {
 function FaqItem({ q, a }: { q: string; a: string }) {
   const [open, setOpen] = useState(false);
   return (
-    <details
-      onToggle={(e) => setOpen(e.currentTarget.open)}
-    >
+    <details onToggle={(e) => setOpen(e.currentTarget.open)}>
       <summary aria-expanded={open}>
         {q}
         <span>+</span>
@@ -676,6 +699,11 @@ export function AboutPage() {
           <p>
             This is an original FinAI prototype, with simulated workflows and
             browser-local data. It is not a production accounting service.
+          </p>
+          <p className="marketing-about-contact">
+            {CONTACT_PROMPT} {CONTACT_DESCRIPTION}{" "}
+            <ContactLink subject="FinAI inquiry from the About page" showCopy />
+            .
           </p>
         </div>
       </section>

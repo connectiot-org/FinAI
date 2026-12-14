@@ -107,8 +107,8 @@ test("every public page offers a demo request and the log-in entry beside it", a
   page,
 }) => {
   // Any anchor on a public page must be a demo request, the log-in entry, an
-  // informational page, the labelled sample tour, an in-page anchor, the
-  // booking form, or the footer GitHub link. Direct links into workspace
+  // informational page, the labelled sample tour, an in-page anchor, or the
+  // booking form. Direct links into workspace
   // functions are the bypasses this guards; the log-in page itself is the
   // single sanctioned entry into the dashboard and, per the founder
   // refinement (16 November 2026), shows only the sign-in option.
@@ -117,7 +117,7 @@ test("every public page offers a demo request and the log-in entry beside it", a
   // sanctioned additions — the workspace link is the backend session sign-in
   // (F03), not a demo-workspace bypass.
   const allowed =
-    /^(\/request-demo|\/|\/product\/|\/sample|\/customers|\/resources|\/about|\/login|\/workspace\/overview|#|mailto:info@finai8\.com(\?.*)?|https:\/\/forms\.gle\/qFhgN6g52xw4P17D7$|https:\/\/github\.com\/connectiot-org\/FinAI$)/;
+    /^(\/request-demo|\/|\/product\/|\/sample|\/customers|\/resources|\/about|\/login|\/workspace\/overview|#|mailto:info@finai8\.com(\?.*)?|https:\/\/forms\.gle\/qFhgN6g52xw4P17D7$)/;
   for (const path of [
     "/",
     "/resources",

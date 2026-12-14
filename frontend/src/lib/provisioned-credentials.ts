@@ -1,19 +1,29 @@
-// Company-owner-provisioned accounts for the public log-in entry.
+// Synthetic demo accounts for the public log-in entry.
 //
-// Founder direction (17 November 2026): the workspace opens ONLY for the
-// Gmail addresses the company owner selected and handed credentials to —
-// the Rillet-style model. Nobody can create an account on the page; a
-// visitor who was not given a sign-in is refused and pointed to "Book a
-// demo" instead.
+// Production hardening (December 2026): this file previously shipped the
+// company owner's real personal address with a salted PBKDF2 verifier in
+// browser-delivered source — anyone could take the published verifier and
+// brute-force the password offline, and the real address itself was public.
+// Real customer sign-ins never belonged here: paying customers authenticate
+// against the backend identity architecture (/auth/login, argon2id server
+// sessions, CSRF and rate limits) on session-mode deployments — the /login
+// page only opens the standalone SYNTHETIC demonstration workspace
+// (local Northstar fixtures under finai-demo-v1; no real company data).
+//
+// The only credentials allowed in this file are therefore clearly synthetic
+// demo records whose password is intentionally public (printed on the
+// log-in card), because the data behind the gate is itself a public
+// demonstration. The PBKDF2 stretching and lockout ledger remain in place so
+// the demo exercises the real verification machinery.
 //
 // Each record stores a PBKDF2-HMAC-SHA256 verifier (16-byte random salt,
-// 310k iterations, 256-bit derived key) — the clear password is never in
-// the repository, the bundle or browser storage. Derive new records with:
+// 310k iterations, 256-bit derived key). Derive new synthetic records with:
 //
-//   node scripts/provision-account.mjs teammate@gmail.com 'Their-Password-123'
+//   node scripts/provision-account.mjs demo@finai8.com 'Their-Password-123'
 //
-// which uses the exact derivation the browser performs. Removing a record
-// revokes that sign-in on the next deploy.
+// NEVER provision a real person's address here; the production bundle
+// check in scripts/vercel-build.mjs fails the build if a known real
+// account email appears in the shipped assets.
 
 export type ProvisionedAccount = {
   /** normalized (trimmed, lower-cased) sign-in email */
@@ -25,17 +35,21 @@ export type ProvisionedAccount = {
   iterations: number;
 };
 
-// The accounts the company owner has provisioned. The first entry is the
-// founder's own sign-in (default provisioned 17 November 2026); append
-// records from scripts/provision-account.mjs as the team grows.
+// The clearly synthetic demo sign-in. The password is public by design and
+// shown on the log-in card; everything the workspace shows is synthetic
+// fixture data. Removing a record revokes that sign-in on the next deploy.
 export const PROVISIONED_ACCOUNTS: readonly ProvisionedAccount[] = [
   {
-    email: "tariksahon@gmail.com",
-    salt: "nRPoQax8BarOyCCDSyNlrw==",
-    hash: "GuJjsfT7GbYxtKFj5zkdJmt0KGHP7ai8FLxzGDy7+QU=",
+    email: "demo@finai8.com",
+    salt: "ZbMqZpwv+QlMFzX/jL3ipw==",
+    hash: "h1B6lSdvK2GpzB+6HXosC1y6jCPrf3i2g29S7/oILLs=",
     iterations: 310_000,
   },
 ];
+
+/** The public password of the synthetic demo sign-in (shown on the card). */
+export const DEMO_ACCOUNT_EMAIL = "demo@finai8.com";
+export const DEMO_ACCOUNT_PASSWORD = "FinAI-Demo-2026";
 
 // Development-only credential for the Playwright suites. The test web
 // server (playwright.config.ts) exports VITE_E2E_ACCOUNT="email:password";
@@ -56,8 +70,11 @@ export const devE2eAccountSpec: { email: string; password: string } | null =
 // VITE_PUBLISHED_DEMO_ACCOUNT="email:password" and the credential is printed
 // in the artifact README for anyone opening it. Real deployments (the Vercel
 // build in scripts/vercel-build.mjs) never set this variable — on the public
-// site the only accepted sign-ins stay the owner-provisioned records above.
-export const publishedDemoAccountSpec: { email: string; password: string } | null =
+// site the only accepted sign-ins stay the synthetic demo records above.
+export const publishedDemoAccountSpec: {
+  email: string;
+  password: string;
+} | null =
   typeof import.meta.env.VITE_PUBLISHED_DEMO_ACCOUNT === "string"
     ? parseE2eSpec(import.meta.env.VITE_PUBLISHED_DEMO_ACCOUNT)
     : null;

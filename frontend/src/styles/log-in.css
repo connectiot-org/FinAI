@@ -1,14 +1,31 @@
 /* Log-in entry: extends the shared .welcome split-screen (global.css) with
    login-specific details and an entrance for the entry card. Transform/opacity
    only and fully disabled under prefers-reduced-motion, matching motion.css.
-   Per the founder direction (17 November 2026) the card shows only the
-   sign-in-to-your-workspace option, and it accepts only the credentials the
-   company owner provisioned — no self-registration. */
+   Production hardening (December 2026): the card is the clearly labelled
+   synthetic-demo entry with a public demo credential; real customers sign in
+   through the backend session architecture on the /workspace entry. */
 .log-in .welcome-entry {
   max-width: 420px;
 }
 .log-in .welcome-entry h2 {
   margin-top: 0;
+}
+
+/* --- Public demo credential hint --- */
+.login-demo-credential {
+  margin: 0 0 18px;
+  padding: 10px 12px;
+  border: 1px dashed var(--border);
+  border-radius: 6px;
+  background: var(--accent-light, #eaf1e9);
+  font-size: 11.5px;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.login-demo-credential strong {
+  color: var(--ink, #18181b);
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  font-size: 11px;
 }
 
 /* --- Password field with reveal toggle --- */

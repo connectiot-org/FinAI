@@ -27,12 +27,10 @@ export async function signIn(page: Page): Promise<void> {
   await page.goto("/");
   await page.goto("/login");
   await expect(
-    page.getByRole("heading", { name: "Sign in to your workspace" }),
+    page.getByRole("heading", { name: "Open the demo workspace" }),
   ).toBeVisible();
   await page.getByLabel("Email", { exact: true }).fill(E2E_ACCOUNT_EMAIL);
-  await page
-    .getByLabel("Password", { exact: true })
-    .fill(E2E_ACCOUNT_PASSWORD);
+  await page.getByLabel("Password", { exact: true }).fill(E2E_ACCOUNT_PASSWORD);
   await page.getByRole("button", { name: "Log in", exact: true }).click();
   await expect(
     page.getByRole("heading", { name: "Overview", exact: true }),
@@ -51,6 +49,6 @@ export async function expectLoginRedirect(
   await page.goto(route);
   await expect(page).toHaveURL("/login");
   await expect(
-    page.getByRole("heading", { name: "Sign in to your workspace" }),
+    page.getByRole("heading", { name: "Open the demo workspace" }),
   ).toBeVisible();
 }

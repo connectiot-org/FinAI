@@ -216,3 +216,20 @@
     min-height: 720px;
   }
 }
+
+/* Official contact fallback, always visible next to the form. */
+.request-demo-contact-fallback {
+  margin: 14px 16px 0;
+  padding-top: 12px;
+  border-top: 1px solid #ecebf2;
+  font-size: 12px;
+  line-height: 1.7;
+  color: #62626d;
+  overflow-wrap: anywhere;
+}
+.request-demo-contact-fallback a {
+  color: var(--accent);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

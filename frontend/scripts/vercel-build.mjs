@@ -8,8 +8,10 @@ import {
   rmSync,
   readdirSync,
   lstatSync,
+  readFileSync,
 } from "node:fs";
 import { resolve } from "node:path";
+import { verifyBundleCredentials } from "./bundle-credential-guard.mjs";
 const root = resolve(import.meta.dirname, "..");
 const backend = resolve(root, "../backend");
 const runtime = resolve(root, ".finai-server");
@@ -74,3 +76,11 @@ run(["run", "build"], root, {
   VITE_CHECKLIST_MODE: "api",
   VITE_RECEIVABLES_MODE: "api",
 });
+
+// Production bundle credential guard (December 2026 hardening): see
+// scripts/bundle-credential-guard.mjs — real account verifiers must never
+// ship to the browser; the synthetic demo sign-in must be present.
+verifyBundleCredentials(resolve(root, "dist"));
+process.stdout.write(
+  "Production bundle credential guard passed: no real account verifiers shipped.\n",
+);

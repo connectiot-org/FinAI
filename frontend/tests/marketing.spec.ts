@@ -1,8 +1,5 @@
 import { test, expect } from "@playwright/test";
-import {
-  E2E_ACCOUNT_EMAIL,
-  E2E_ACCOUNT_PASSWORD,
-} from "./e2e-account";
+import { E2E_ACCOUNT_EMAIL, E2E_ACCOUNT_PASSWORD } from "./e2e-account";
 import { signIn } from "./sign-in";
 
 test("public navigation, product pages and demo entry work on direct refresh", async ({
@@ -115,8 +112,12 @@ test("every public page offers a demo request and the log-in entry beside it", a
   // functions are the bypasses this guards; the log-in page itself is the
   // single sanctioned entry into the dashboard and, per the founder
   // refinement (16 November 2026), shows only the sign-in option.
+  // December 2026 hardening: the official contact mailto links and the
+  // paying-customer pointer to the authoritative /workspace entry are
+  // sanctioned additions — the workspace link is the backend session sign-in
+  // (F03), not a demo-workspace bypass.
   const allowed =
-    /^(\/request-demo|\/|\/product\/|\/sample|\/customers|\/resources|\/about|\/login|#|https:\/\/forms\.gle\/qFhgN6g52xw4P17D7$|https:\/\/github\.com\/connectiot-org\/FinAI$)/;
+    /^(\/request-demo|\/|\/product\/|\/sample|\/customers|\/resources|\/about|\/login|\/workspace\/overview|#|mailto:info@finai8\.com(\?.*)?|https:\/\/forms\.gle\/qFhgN6g52xw4P17D7$|https:\/\/github\.com\/connectiot-org\/FinAI$)/;
   for (const path of [
     "/",
     "/resources",
@@ -582,11 +583,11 @@ test("public header offers a demo request with the log-in entry and mobile navig
     .getByRole("link", { name: "Log in", exact: true })
     .click();
   await expect(page).toHaveURL("/login");
-  // The card always shows the provisioned sign-in (17 November 2026 founder
-  // direction): no create mode exists on any browser.
+  // The card is the clearly labelled synthetic-demo entry (December 2026
+  // hardening): no create mode exists on any browser.
   await expect(
     page.getByRole("heading", {
-      name: "Sign in to your workspace.",
+      name: "Open the demo workspace.",
       exact: true,
     }),
   ).toBeVisible();
@@ -631,13 +632,21 @@ test("log-in entry opens the workspace only for provisioned accounts", async ({
   await headerLogin.click();
   await expect(page).toHaveURL("/login");
   await expect(page).toHaveTitle("Log in · FinAI");
-  // The card is always the provisioned sign-in; no create mode exists.
+  // The card is the clearly labelled synthetic-demo entry (December 2026
+  // hardening: no real account verifier ships to the browser); the public
+  // demo credential is printed on the card.
   await expect(
     page.getByRole("heading", {
-      name: "Sign in to your workspace.",
+      name: "Open the demo workspace.",
       exact: true,
     }),
   ).toBeVisible();
+  await expect(page.getByTestId("demo-credential")).toContainText(
+    "demo@finai8.com",
+  );
+  await expect(page.getByTestId("demo-credential")).toContainText(
+    "FinAI-Demo-2026",
+  );
   const email = page.getByLabel("Email", { exact: true });
   const password = page.getByLabel("Password", { exact: true });
   // An email the company never provisioned is refused: the entry no longer
@@ -745,7 +754,7 @@ test("the log-in card offers no self-registration and points new teams to book a
   await page.goto("/login");
   await expect(
     page.getByRole("heading", {
-      name: "Sign in to your workspace.",
+      name: "Open the demo workspace.",
       exact: true,
     }),
   ).toBeVisible();
@@ -772,10 +781,10 @@ test("the log-in card offers no self-registration and points new teams to book a
   );
   expect(storage).not.toContain("finai-access-v1");
   // Reloading keeps the same provisioned sign-in — no account was created.
-  await page.reload();
+  await page.goto("/login");
   await expect(
     page.getByRole("heading", {
-      name: "Sign in to your workspace.",
+      name: "Open the demo workspace.",
       exact: true,
     }),
   ).toBeVisible();
@@ -854,11 +863,16 @@ test("workspace deep links require the provisioned sign-in and the legacy free e
   await expect(page.getByRole("alert")).toHaveCount(0);
   await page.getByRole("link", { name: "Explore the product first" }).click();
   await expect(page).toHaveURL("/product/assistant");
-  for (const route of ["/sample", "/welcome", "/overview", "/demo/payables/invoices"]) {
+  for (const route of [
+    "/sample",
+    "/welcome",
+    "/overview",
+    "/demo/payables/invoices",
+  ]) {
     await page.goto(route);
     await expect(page).toHaveURL("/login");
     await expect(
-      page.getByRole("heading", { name: "Sign in to your workspace." }),
+      page.getByRole("heading", { name: "Open the demo workspace." }),
     ).toBeVisible();
     await expect(
       page.getByRole("button", { name: "Enter workspace" }),
@@ -876,4 +890,81 @@ test("workspace deep links require the provisioned sign-in and the legacy free e
     page.getByRole("heading", { name: "Overview", exact: true }),
   ).toBeVisible();
   await expect(page.getByText("FinAI · Local demo · USD")).toBeVisible();
+});
+
+test("official contact address is reachable and copyable across the public surfaces", async ({
+  page,
+}) => {
+  // The copy action needs the clipboard permission in the automation context;
+  // in a real browser it is normally available (and the mailto link always
+  // remains the working path when it is not).
+  await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
+  // December 2026 hardening: the single official business email
+  // (info@finai8.com) is centralized in features/marketing/contact.ts and
+  // surfaced with working mailto links and a copy action — never duplicated
+  // as string literals and never absent when the Google Form fails to load.
+  // Homepage final CTA: the contact line with copy feedback.
+  await page.goto("/");
+  const homepageContact = page
+    .locator(".reference-contact-line")
+    .getByRole("link", { name: /info@finai8\.com/ });
+  await expect(homepageContact).toHaveAttribute(
+    "href",
+    /mailto:info@finai8\.com/,
+  );
+  const copy = page.getByRole("button", { name: /Copy info@finai8\.com/ });
+  await copy.click();
+  await expect(
+    page.getByRole("button", { name: /Copied info@finai8\.com/ }),
+  ).toBeVisible();
+  // Marketing footer: the email link sits in the COMPANY column.
+  await page.goto("/resources");
+  await expect(
+    page
+      .locator(".marketing-footer-top")
+      .getByRole("link", { name: "info@finai8.com" }),
+  ).toHaveAttribute("href", /mailto:info@finai8\.com/);
+  // Mobile navigation exposes the contact link too.
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  await page.getByRole("button", { name: "Open public navigation" }).click();
+  await expect(
+    page
+      .getByRole("navigation", { name: "Mobile public navigation" })
+      .getByRole("link", { name: "info@finai8.com" }),
+  ).toHaveAttribute("href", /mailto:info@finai8\.com/);
+  // About page carries the contact copy.
+  await page.goto("/about");
+  await expect(page.locator(".marketing-about-contact")).toContainText(
+    "Let's talk about your finance workflows.",
+  );
+  await expect(
+    page
+      .locator(".marketing-about-contact")
+      .getByRole("link", { name: "info@finai8.com" }),
+  ).toHaveAttribute("href", /mailto:info@finai8\.com/);
+  // Request-a-demo keeps the contact fallback visible beside the form even
+  // if the third-party form cannot load, and the address is copyable there.
+  await page.goto("/request-demo");
+  await expect(page.locator(".request-demo-contact-fallback")).toContainText(
+    "info@finai8.com",
+  );
+  await expect(
+    page
+      .locator(".request-demo-contact-fallback")
+      .getByRole("link", { name: "info@finai8.com" }),
+  ).toHaveAttribute("href", /mailto:info@finai8\.com/);
+  // The log-in help area lists the contact address as well.
+  await page.goto("/login");
+  await expect(
+    page.getByRole("link", { name: "info@finai8.com", exact: true }).first(),
+  ).toHaveAttribute("href", /mailto:info@finai8\.com/);
+  // No invented contact channels ship anywhere: no fake phone, address or
+  // chat channel labels exist in the rendered pages.
+  for (const route of ["/", "/about", "/request-demo", "/login"]) {
+    await page.goto(route);
+    expect(await page.content()).not.toMatch(
+      /\+1[ -]?\d{3}[ -]?\d{3}[ -]?\d{4}/,
+    );
+  }
 });

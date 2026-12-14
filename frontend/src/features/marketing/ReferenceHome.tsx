@@ -1,6 +1,8 @@
 import { BrandMark } from "../../components/shared/BrandMark";
 import { useRef, useState } from "react";
 import { Link } from "react-router-dom";
+import { ContactLink } from "../../components/shared/ContactLink";
+import { CONTACT_DESCRIPTION } from "./contact";
 import {
   ArrowLeft,
   ArrowRight,
@@ -175,8 +177,8 @@ export function ReferenceWalkthrough({
       onOpenChange={onOpenChange}
     >
       <p className="reference-tour-note">
-        Choose a workflow and request a demo to follow its records, reviews,
-        and next steps in your own FinAI workspace.
+        Choose a workflow and request a demo to follow its records, reviews, and
+        next steps in your own FinAI workspace.
       </p>
       <div className="reference-tour-tabs">
         {journeys.map((j, i) => (
@@ -268,7 +270,10 @@ function HeroWorkspace() {
           <span>M</span>
           <span>S</span>
           <span>G</span>
-          <Link to={DEMO_REQUEST_PATH} aria-label="Preferences — request a demo">
+          <Link
+            to={DEMO_REQUEST_PATH}
+            aria-label="Preferences — request a demo"
+          >
             <Menu size={11} />
           </Link>
         </div>
@@ -891,6 +896,10 @@ export function ReferenceHome() {
               See it in action
             </button>
           </div>
+          <p className="reference-contact-line">
+            {CONTACT_DESCRIPTION}{" "}
+            <ContactLink subject="FinAI inquiry from the homepage" showCopy />.
+          </p>
         </div>
       </section>
       <ReferenceWalkthrough open={tour} onOpenChange={setTour} />

@@ -2765,3 +2765,12 @@
     padding-bottom: 4.5px;
   }
 }
+
+/* Official contact line in the homepage final CTA. */
+.reference-contact-line {
+  margin: 22px 0 0;
+  font-size: 13px;
+  line-height: 1.8;
+  color: #e9e9ec;
+  overflow-wrap: anywhere;
+}

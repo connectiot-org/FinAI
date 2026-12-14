@@ -97,7 +97,17 @@ export class ClamAvScanner implements DocumentScanner {
           return finish(new Error("Invalid scanner response"));
         if (reply.includes(0)) finish();
       });
-      socket.on("end", () => finish());
+      // Strict ClamAV framing (December 2026 hardening): every clamd record
+      // ends with a NUL terminator. A connection that ends WITHOUT the NUL —
+      // a truncated, interrupted or malformed reply — must be an error, so a
+      // clean verdict can never be authorized by an unterminated response.
+      socket.on("end", () =>
+        finish(
+          reply.includes(0)
+            ? undefined
+            : new Error("Scanner reply ended without the NUL terminator"),
+        ),
+      );
     });
   }
 }

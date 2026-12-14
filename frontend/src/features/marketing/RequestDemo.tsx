@@ -10,11 +10,12 @@ import {
   Sparkles,
   Users,
 } from "lucide-react";
+import { DEMO_FORM_EMBED_URL, DEMO_FORM_URL, DEMO_REQUEST_PATH } from "./demo";
 import {
-  DEMO_FORM_EMBED_URL,
-  DEMO_FORM_URL,
-  DEMO_REQUEST_PATH,
-} from "./demo";
+  CONTACT_DESCRIPTION,
+  OFFICIAL_EMAIL_LABEL,
+  officialContactHref,
+} from "./contact";
 import "../../styles/request-demo.css";
 
 const expectations = [
@@ -149,19 +150,24 @@ export function RequestDemoPage() {
               Loading…
             </iframe>
             <div className="request-demo-form-foot">
-              <p>
-                The form opens directly in this page. Prefer a new tab?
-              </p>
+              <p>The form opens directly in this page. Prefer a new tab?</p>
               <a href={DEMO_FORM_URL} target="_blank" rel="noreferrer">
                 Open the form in a new tab
                 <ArrowUpRight size={13} />
               </a>
             </div>
+            <p className="request-demo-contact-fallback">
+              Can’t see the form, or prefer email? {CONTACT_DESCRIPTION}{" "}
+              <a href={officialContactHref("FinAI demo request via email")}>
+                {OFFICIAL_EMAIL_LABEL}
+              </a>
+              .
+            </p>
           </div>
           <ul className="request-demo-assurances">
             <li>
               <Clock3 size={14} />
-              We respond within one business day.
+              Every request is read by our team.
             </li>
             <li>
               <Check size={14} />

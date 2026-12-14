@@ -18,7 +18,16 @@ import {
   verifyWorkspaceAccess,
 } from "../../lib/workspace-access";
 import { openWorkspaceSession } from "../../lib/workspace-session";
+import {
+  DEMO_ACCOUNT_EMAIL,
+  DEMO_ACCOUNT_PASSWORD,
+} from "../../lib/provisioned-credentials";
 import { DEMO_FORM_URL } from "./demo";
+import {
+  CONTACT_DESCRIPTION,
+  OFFICIAL_EMAIL_LABEL,
+  officialContactHref,
+} from "./contact";
 import "../../styles/log-in.css";
 
 // Derive a workspace persona from the entered email so the dashboard greets a
@@ -34,26 +43,28 @@ function personaFromEmail(email: string) {
   return words.join(" ").slice(0, 40);
 }
 
-// Public log-in entry. The founder direction (17 November 2026) closes the
-// free entry for good: the workspace opens ONLY for the Gmail sign-ins the
-// company owner provisioned (see src/lib/provisioned-credentials.ts) and
-// handed credentials to — the Rillet-style model. Nobody can create an
-// account here; an unprovisioned visitor is refused and invited to book a
-// demo instead. The entered password is verified in this browser against a
-// salted PBKDF2 hash (never stored or sent in clear text), and repeated
-// wrong passwords lock the entry temporarily. A successful verification
-// opens the browser-local workspace session (19 November 2026) that the
-// dashboard routes require — deep links to /overview and /demo/payables/*
-// redirect here first — and returns the visitor to the page they asked for.
-// (Provisioned customers in session mode still reach their own gated
-// workspace directly at /workspace/overview.)
+// Public log-in entry for the standalone SYNTHETIC demonstration workspace.
+// Production hardening (December 2026): real customer sign-ins are handled
+// by the backend identity architecture on session-mode deployments (the
+// /workspace organisation sign-in at /workspace/overview) — this page only
+// opens the clearly labelled synthetic demo workspace (local Northstar
+// fixtures; no real company data) with a public demo credential shown on the
+// card. The entered password is still verified in this browser against a
+// salted PBKDF2 hash (never stored or sent in clear text), and repeated wrong
+// passwords lock the entry temporarily. A successful verification opens the
+// browser-local workspace session (19 November 2026) that the dashboard
+// routes require — deep links to /overview and /demo/payables/* redirect here
+// first — and returns the visitor to the page they asked for. (Provisioned
+// customers in session mode still reach their own gated workspace directly
+// at /workspace/overview.)
 export function LogInPage() {
   const dispatch = useAppDispatch(),
     navigate = useNavigate(),
     location = useLocation();
   // Where a guarded deep link wanted to send the visitor before sign-in.
-  const from = (location.state as { from?: { pathname?: string; search?: string } } | null)
-    ?.from;
+  const from = (
+    location.state as { from?: { pathname?: string; search?: string } } | null
+  )?.from;
   const returnTo =
     from?.pathname && from.pathname.startsWith("/")
       ? from.pathname + (from.search || "")
@@ -177,11 +188,16 @@ export function LogInPage() {
         <p>Synthetic Northstar Analytics data</p>
       </div>
       <div className="welcome-entry">
-        <h2>Sign in to your workspace.</h2>
+        <h2>Open the demo workspace.</h2>
         <p>
-          Use the email and password your FinAI team gave you to open the
-          workspace dashboard — the ledger, receivables, payables, banking,
-          close, reports and assistant, all connected.
+          Explore the synthetic demonstration workspace — the ledger,
+          receivables, payables, banking, close, reports and assistant, all
+          connected — with the public demo sign-in below. It shows synthetic
+          sample data only.
+        </p>
+        <p className="login-demo-credential" data-testid="demo-credential">
+          Demo access: <strong>{DEMO_ACCOUNT_EMAIL}</strong> ·{" "}
+          <strong>{DEMO_ACCOUNT_PASSWORD}</strong>
         </p>
         <form onSubmit={handleSubmit}>
           <label className="field">
@@ -240,10 +256,21 @@ export function LogInPage() {
           </button>
         </form>
         <p className="login-account-footer">
+          Paying customer? Sign in with your organisation ID on the{" "}
+          <Link to="/workspace/overview">workspace entry</Link>.
+        </p>
+        <p className="login-account-footer">
           Need an account?{" "}
           <a href={DEMO_FORM_URL} target="_blank" rel="noreferrer">
             Book a demo
           </a>
+        </p>
+        <p className="login-account-footer">
+          {CONTACT_DESCRIPTION}{" "}
+          <a href={officialContactHref("FinAI inquiry from the log-in page")}>
+            {OFFICIAL_EMAIL_LABEL}
+          </a>
+          .
         </p>
         <div className="welcome-note">
           <ShieldCheck size={20} />

@@ -120,7 +120,7 @@ test("private entry has one gate, no synthetic body/requests before login; publi
   await page.goto("/sample");
   await expect(page).toHaveURL("/login");
   await expect(
-    page.getByRole("heading", { name: "Sign in to your workspace." }),
+    page.getByRole("heading", { name: "Open the demo workspace." }),
   ).toBeVisible();
 });
 test("invalid session/login JSON or service failure never authenticates", async ({

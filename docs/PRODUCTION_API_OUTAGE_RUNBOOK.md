@@ -98,3 +98,7 @@ Vercel function invocation ID from the failing response header
 (`bom1::<id>`) and the deployment URL, then check Vercel → Observability →
 Runtime Errors for the matching trace. Provide those to the repository
 maintainers; no further diagnosis is possible without hosting access.
+
+**Operator / maintainer contact:** info@finai8.com
+(any incident reports, Vercel invocation IDs and deployment URLs for this
+outage should be sent there).

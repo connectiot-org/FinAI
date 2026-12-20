@@ -19,7 +19,7 @@ Legend for "Status":
 
 ## 1. Findings register and plan
 
-### F-01 (P1) Frontend manifest and lockfile diverged on PR #20 — CONFIRMED
+### F-01 (P1) Frontend manifest and lockfile diverged on PR #20 — FIXED ON THIS BRANCH
 
 Reproduced: `npm ci` on the PR head fails with
 `Invalid: lock file's vite@7.3.7 does not satisfy vite@7.3.8` and
@@ -34,7 +34,7 @@ Commit `package.json` and the lockfile together. Verify with a clean-checkout
 **Done when**: clean checkout installs; `npm ls vite` shows 7.3.8; audit clean;
 CI/Vercel-style install steps pass.
 
-### F-02 (P1) main branch lint gate red (unused `readFileSync`) — CONFIRMED
+### F-02 (P1) main branch lint gate red (unused `readFileSync`) — FIXED ON THIS BRANCH
 
 `frontend/scripts/vercel-build.mjs` line 11 imports `readFileSync` but never
 uses it; `npm run lint` fails on `main`.
@@ -76,7 +76,7 @@ host with a test tenant.
 suite against the production hostname. Exact commands are recorded in
 `docs/remediation/OWNER_ACTIONS.md`.
 
-### F-06 (P2) Marketing taxonomy exceeds evidence for live capability — CONFIRMED
+### F-06 (P2) Marketing taxonomy exceeds evidence for live capability — FIXED ON THIS BRANCH
 
 Verified: `frontend/src/features/marketing/content.ts` maps
 `accounts-payable` to the generic `ledger` preview; no capability labels exist
@@ -98,7 +98,7 @@ anywhere on product pages.
 **Done when**: every product page shows its capability status; AP page opens
 the AP journey; browser tests assert both.
 
-### F-07 (P2) Public and authenticated AI experiences easy to confuse — CONFIRMED (code boundary already correct)
+### F-07 (P2) Public and authenticated AI experiences easy to confuse — COPY FIXED (code boundary was already correct)
 
 `frontend/server/public-chat.ts` correctly forbids book access; the
 authenticated Assistant is permission-gated with confirmation. Marketing copy
@@ -131,7 +131,7 @@ policies that are silently bypassed by the table-owner connection would be
 fake security, so this pass documents the design and migration path in
 `docs/remediation/RLS_DESIGN.md` instead of half-enabling it.
 
-### F-10 (P2) No MFA for privileged authentication — CONFIRMED — IMPLEMENTED (this branch)
+### F-10 (P2) No MFA for privileged authentication — IMPLEMENTED AND TESTED (this branch)
 
 Verified: `backend/src/auth.ts` implements Argon2id + CSRF + rate limits; no
 MFA anywhere.
@@ -175,7 +175,7 @@ subprocessors, retention schedule) with placeholders for counsel review — not
 a live legal claim. Backup/restore/monitoring checks remain owner actions with
 the existing runbooks.
 
-### F-13 (P3) Unverified one-business-day SLA in RequestDemo — CONFIRMED
+### F-13 (P3) Unverified one-business-day SLA in RequestDemo — FIXED ON THIS BRANCH
 
 Verified: "Our team responds within one business day" still in
 `RequestDemo.tsx`.
@@ -184,7 +184,7 @@ Verified: "Our team responds within one business day" still in
 ("Our team will follow up to schedule a session"). Form end-to-end delivery
 remains an owner action (Google Form ownership/notification).
 
-### F-14 (P3) Two Vercel configs need one canonical path — CONFIRMED
+### F-14 (P3) Two Vercel configs need one canonical path — GUARDED ON THIS BRANCH
 
 `vercel.json` (root) and `frontend/vercel.json` duplicate routes/headers with
 different relative paths. Vercel metadata reported framework `nextjs` while the

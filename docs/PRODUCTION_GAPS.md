@@ -26,7 +26,7 @@ Status values: **Present** (working implementation + evidence) · **Partial** (r
 | Area | Capability | Status | Evidence | Note | Risk |
 |---|---|---|---|---|---|
 | A | Session expiry | Present | `backend/src/auth.ts:133` (8 h), `:56-62` (expiry checked per request), `:145-151` (logout deletes row); reset revokes all sessions (`backend/RELEASE.md:34`) | Fixed 8 h lifetime, no refresh/rotation, no concurrent-session cap | S4 |
-| A | MFA | Missing | `backend/src/auth.ts:77-99` (username+password only); `backend/RELEASE.md:34` "No signup, email recovery or paid identity provider" | Single-factor Argon2id only | **S2** |
+| A | MFA (TOTP) | Present (December 2026) | `backend/src/mfa.ts` (RFC 6238 TOTP), `backend/src/auth.ts` (login challenge + enroll/enable/disable), `backend/prisma/migrations/202612200001_mfa/` | Per-account opt-in; recommended for all administrators/approvers before onboarding companies; no SSO/WebAuthn | S4 |
 | A | CSRF | Present | `backend/src/auth.ts:140-144` (double-submit digest, timing-safe), `backend/src/app.ts:482-484` (all mutations), `frontend/src/features/payables/api.ts:26-29` | Same-origin cookie + per-session token | — |
 | A | Login rate limiting | Present | `backend/src/auth.ts:86-91` (30/IP/15 m, 10/account/15 m), `app.ts:484` (120 mutations/user/min), `app.ts:409-413` (10 uploads/15 m) | DB-backed, spans replicas (`RELEASE.md:34`) | — |
 | A | Security headers / CSP | Partial | `backend/src/app.ts:240-241` (nosniff, no-store); sandbox CSP on downloads only: `backend/src/payables/controller.ts:273`, `frontend/api/proxy.ts:193`; no document-level CSP/X-Frame-Options/HSTS/Referrer-Policy, `frontend/vercel.json` has no `headers` block | App HTML itself lacks header hardening | S3 |
@@ -120,7 +120,7 @@ Status values: **Present** (working implementation + evidence) · **Partial** (r
 | 1 | Protect `main` + require the two CI workflows | S | Cheapest highest-leverage process fix; verified missing today |
 | 2 | Add security `headers` block to `frontend/vercel.json` (CSP, X-Frame-Options/frame-ancestors, HSTS, Referrer-Policy) | S | Closes A-header gap; config-only |
 | 3 | Provision ClamAV on hosting + verify a real PDF journey end-to-end | M | Unblocks the entire document half of the product |
-| 4 | MFA (TOTP or WebAuthn) on `Account`/login flow | M | Single-factor auth is the top identity gap for real companies |
+| 4 | MFA (TOTP) on `Account`/login flow | done (Dec 2026) | Implemented with login challenges, recovery codes and workspace enrollment; WebAuthn/SSO remain open |
 | 5 | Payment records + journal store with DB-enforced balanced entries (schema + service + tests, additive migration) | L | The defining gap between "approval pilot" and production AP; foundation for reconciliation |
 
 ## Method limits

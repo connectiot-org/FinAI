@@ -76,6 +76,14 @@ To enable Google:
 
 Both variables are required. The shared nonce signing key is separate from the embedded runtime’s per-instance ingress proof, so login survives routing between serverless instances. When unconfigured, the page shows Google as unavailable and password sign-in stays available. No Google OAuth client ID was available during implementation.
 
+## Multi-factor authentication (TOTP)
+
+Account sign-in supports standard TOTP authenticator apps (RFC 6238, SHA-1, 30-second step, 6 digits, one-step window on either side). An MFA-enabled account can never open a session with its password alone: password (or Google) login returns a single-use challenge token instead of a session, and the client completes `/auth/login/mfa` with a 6-digit code or a one-time recovery code. Challenge tokens are stored hashed, expire after 5 minutes, are consumed on first use, and are bound to the account's password hash at issue time so a password reset invalidates every pending challenge. TOTP counters at or below the account's last accepted counter are rejected, so a captured code cannot be replayed inside its validity window.
+
+Enrollment is a per-account action in the authenticated workspace (`/workspace/security`): `/auth/mfa/enroll` (requires the account password as a step-up check and refuses while MFA is already enabled — disable first to change devices), `/auth/mfa/enable` (confirms a working authenticator and issues ten one-time recovery codes, shown exactly once; only their sha256 digests are stored), `/auth/mfa/disable` (requires the password plus a current code, and cancels pending challenges), `/auth/mfa/status`. All MFA endpoints are rate-limited (10 attempts per 15 minutes per challenge, 30 per IP, 20 per account) and CSRF/session-gated where authenticated. The Vercel proxy and embedded runtime allowlist covers the new routes.
+
+Recommended rollout: enable MFA for every administrator and approver account before onboarding real companies; recovery codes are the documented fallback — there is no manual MFA reset path in the API, so an operator resetting `mfaSecret` directly in the database is the break-glass procedure and should be audited.
+
 ## Paid customer access (required for company login)
 
 Contract 1.2.0 adds migration `202611130001_paid_customer_access`. After applying all nine migrations, existing organisations have no paid-access expiry and cannot sign in until a trusted operator confirms payment and activates access. This applies to company administrators too; there is no email/domain bypass for `admin@finai8.com`. Do not mark everyone paid during migration. The local seed and test fixtures use explicitly synthetic access only and must never be used in production.

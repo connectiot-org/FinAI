@@ -22,7 +22,7 @@ found by the audit. Items marked *(partial)* have real groundwork already.
 - [x] 1.2 Real database with migrations
   — `backend/prisma/schema.prisma` + 8 ordered additive migrations in `backend/prisma/migrations/` (202610190001 … 202611030001); migrations run in CI (`checklist-release.yml:32`)
 - [ ] 1.3 Authentication with MFA and session expiry *(partial)*
-  — session auth with Argon2id + 8 h expiry + logout exists (`backend/src/auth.ts:15-20,50-55,77-151`); **MFA absent** (AUDIT A-02)
+  — session auth with Argon2id + 8 h expiry + logout exists (`backend/src/auth.ts:15-20,50-55,77-151`); TOTP MFA implemented December 2026 (`backend/src/mfa.ts`, login challenge flow, `/workspace/security` enrollment, migration `202612200001_mfa`); owner should require it for administrator/approver accounts before onboarding companies (AUDIT A-02)
 - [ ] 1.4 Tenant isolation (tenant_id plus row-level security) *(partial)*
   — `organisation_id`/`entity_id` composite keys and scope-filtered queries on every table (`backend/prisma/schema.prisma:304-413`, `backend/src/payables/service.ts:397`); **PostgreSQL RLS not enabled** (AUDIT A-03)
 - [x] 1.5 Roles and permissions enforced server-side

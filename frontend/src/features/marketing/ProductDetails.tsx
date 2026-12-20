@@ -89,7 +89,11 @@ function ReviewIllustration() {
           <strong>A clear review path</strong>
         </div>
         {tasks.map((task) => (
-          <Link className="product-art-task" key={task.id} to={DEMO_REQUEST_PATH}>
+          <Link
+            className="product-art-task"
+            key={task.id}
+            to={DEMO_REQUEST_PATH}
+          >
             <span
               className={
                 task.status === "Approved" || task.status === "Complete"

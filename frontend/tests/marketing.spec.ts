@@ -968,3 +968,55 @@ test("official contact address is reachable and copyable across the public surfa
     );
   }
 });
+
+test("every product page states its capability honestly (DDR F-06)", async ({
+  page,
+}) => {
+  // The AP pilot page leads with its capability and opens the AP journey.
+  await page.goto("/product/accounts-payable");
+  await expect(
+    page.locator(".marketing-capability-badge", { hasText: "PILOT" }),
+  ).toBeVisible();
+  await expect(
+    page.getByText(/intake, review, approval and export/i),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("heading", { level: 3, name: "Payables" }),
+  ).toBeVisible();
+  await expect(
+    page.getByText("Inbox → Review → Approve → Export"),
+  ).toBeVisible();
+  await expect(
+    page.locator(".preview-capability-label", { hasText: "PILOT preview" }),
+  ).toBeVisible();
+  // Simulated features say so at page level.
+  await page.goto("/product/bank-reconciliation");
+  await expect(
+    page.locator(".marketing-capability-badge", { hasText: "SIMULATED" }),
+  ).toBeVisible();
+  await expect(
+    page.getByText(/No bank feed or credentials are connected/i),
+  ).toBeVisible();
+  await page.goto("/product/native-integrations");
+  await expect(
+    page.locator(".marketing-capability-badge", { hasText: "SIMULATED" }),
+  ).toBeVisible();
+  // A roadmap page does not claim delivery.
+  await page.goto("/product/implementation");
+  await expect(
+    page.locator(".marketing-capability-badge", { hasText: "ROADMAP" }),
+  ).toBeVisible();
+});
+
+test("the demo request page makes no measurable response-time promise (DDR F-13)", async ({
+  page,
+}) => {
+  await page.goto("/request-demo");
+  await expect(page.getByText(/one business day/i)).toHaveCount(0);
+  await expect(
+    page.getByRole("heading", { name: "FinAI Assistant walkthrough" }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "FinAI Assistant, live" }),
+  ).toHaveCount(0);
+});

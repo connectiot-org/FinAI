@@ -11,7 +11,21 @@ import {
   Wallet,
 } from "lucide-react";
 export type PreviewView =
-  "overview" | "ledger" | "receivables" | "close" | "assistant";
+  "overview" | "ledger" | "receivables" | "payables" | "close" | "assistant";
+
+// Capability labels separate what is real from what is a demonstration,
+// per the December 2026 due-diligence report. Every product page must show
+// its status; copy must never blur the line between a server-backed
+// workflow and a local sample.
+export type Capability = "PILOT" | "DEMO" | "SIMULATED" | "ROADMAP";
+export const capabilityDescriptions: Record<Capability, string> = {
+  PILOT:
+    "Runs in provisioned company workspaces on the FinAI backend (scope agreed per pilot). This page previews it with synthetic records.",
+  DEMO: "Browser-local synthetic demonstration. No server, no real company data.",
+  SIMULATED:
+    "Deliberately simulated: no bank, payment, payroll or external account is connected.",
+  ROADMAP: "Not built yet. Planned direction only.",
+};
 
 // Product coverage mirrors the reference ERP taxonomy: a General ledger group
 // (GL, close, AR, AP, bank reconciliation), an Advanced accounting group
@@ -21,10 +35,13 @@ export type PreviewView =
 export const products = [
   {
     slug: "automated-general-ledger",
+    capability: "DEMO" as Capability,
+    capabilityNote:
+      "Journal entries and drill-downs run on synthetic local records; posting to a target ledger is pilot scope, not this demo.",
     name: "General ledger",
     short: "Books that tell the whole story.",
     icon: BookOpen,
-    view: "ledger" as PreviewView,
+    view: "payables" as PreviewView,
     title: "Your ledger, with every detail connected",
     description:
       "Follow every number from the financial statement to the journal that created it. Keep entries, reviews, and the full story together.",
@@ -45,6 +62,9 @@ export const products = [
   },
   {
     slug: "continuous-close",
+    capability: "PILOT" as Capability,
+    capabilityNote:
+      "Checklist tasks are a server-backed workflow in provisioned workspaces; this preview is synthetic.",
     name: "Continuous close",
     short: "A close that never has to start over.",
     icon: RefreshCw,
@@ -69,6 +89,9 @@ export const products = [
   },
   {
     slug: "accounts-receivable",
+    capability: "PILOT" as Capability,
+    capabilityNote:
+      "Receivable snapshot imports run in provisioned workspaces; this preview is synthetic.",
     name: "Accounts receivable",
     short: "From invoice to insight.",
     icon: Receipt,
@@ -93,10 +116,13 @@ export const products = [
   },
   {
     slug: "accounts-payable",
+    capability: "PILOT" as Capability,
+    capabilityNote:
+      "Supplier invoice intake, review, approval and export is the live server-backed pilot; this preview shows the synthetic journey.",
     name: "Accounts payable",
     short: "A little order for every outflow.",
     icon: Wallet,
-    view: "ledger" as PreviewView,
+    view: "payables" as PreviewView,
     title: "Less chasing paperwork. More knowing where things stand.",
     description:
       "Give every bill a place, an account, and a clear path to approval. See your spend with the context that matters.",
@@ -117,10 +143,13 @@ export const products = [
   },
   {
     slug: "bank-reconciliation",
+    capability: "SIMULATED" as Capability,
+    capabilityNote:
+      "Statement matching uses a fixed fixture. No bank feed or credentials are connected.",
     name: "Bank reconciliation",
     short: "A clear match for every statement item.",
     icon: Wallet,
-    view: "ledger" as PreviewView,
+    view: "payables" as PreviewView,
     title: "Bring the bank and the books together.",
     description:
       "Inspect a statement fixture, compare its suggested journal, and confirm or remove a local match.",
@@ -141,6 +170,9 @@ export const products = [
   },
   {
     slug: "month-end-close",
+    capability: "PILOT" as Capability,
+    capabilityNote:
+      "Checklist tasks are a server-backed workflow in provisioned workspaces; this preview is synthetic.",
     name: "Month-end close",
     short: "Finish the month on the same page.",
     icon: CheckSquare,
@@ -165,6 +197,9 @@ export const products = [
   },
   {
     slug: "advanced-revenue-recognition",
+    capability: "DEMO" as Capability,
+    capabilityNote:
+      "Contracts and recognition schedules are synthetic local records.",
     name: "Revenue recognition",
     short: "Contracts and recognized revenue, connected.",
     icon: ChartNoAxesCombined,
@@ -189,6 +224,9 @@ export const products = [
   },
   {
     slug: "multi-entity",
+    capability: "SIMULATED" as Capability,
+    capabilityNote:
+      "Consolidation uses an explicit simulated 1.00 FX rate on demo entities.",
     name: "Multi-entity accounting",
     short: "Distinct books. One considered workspace.",
     icon: BookOpen,
@@ -213,6 +251,9 @@ export const products = [
   },
   {
     slug: "flexible-gaap-reporting",
+    capability: "DEMO" as Capability,
+    capabilityNote:
+      "Statements are built from the local synthetic ledger. There is no GAAP or compliance engine in the pilot.",
     name: "Flexible GAAP reporting",
     short: "Statements shaped for every audience.",
     icon: Files,
@@ -237,6 +278,8 @@ export const products = [
   },
   {
     slug: "real-time-reporting",
+    capability: "DEMO" as Capability,
+    capabilityNote: "Reports read the same synthetic local ledger as the demo.",
     name: "Real-time reporting",
     short: "A view that stays connected to your ledger.",
     icon: ChartNoAxesCombined,
@@ -258,6 +301,8 @@ export const products = [
   },
   {
     slug: "financial-reporting",
+    capability: "DEMO" as Capability,
+    capabilityNote: "Reports read the same synthetic local ledger as the demo.",
     name: "Financial reporting",
     short: "The big picture, down to the entry.",
     icon: ChartNoAxesCombined,
@@ -282,6 +327,9 @@ export const products = [
   },
   {
     slug: "assistant",
+    capability: "PILOT" as Capability,
+    capabilityNote:
+      "The authenticated FinAI Assistant is permission-gated and source-backed in provisioned workspaces; this preview is deterministic.",
     name: "FinAI Assistant",
     short: "Questions, with the evidence attached.",
     icon: Sparkles,
@@ -306,6 +354,9 @@ export const products = [
   },
   {
     slug: "audit-compliance",
+    capability: "PILOT" as Capability,
+    capabilityNote:
+      "Immutable decision events and exports are server-backed in the invoice pilot; this preview is synthetic.",
     name: "Audit & compliance",
     short: "Every change on the record.",
     icon: ShieldCheck,
@@ -330,6 +381,9 @@ export const products = [
   },
   {
     slug: "security-permissions",
+    capability: "DEMO" as Capability,
+    capabilityNote:
+      "Personas here are local UI permissions, not an authentication boundary. Real accounts use server sessions and MFA.",
     name: "Security and permissions",
     short: "Reviewable actions and visible history.",
     icon: CheckSquare,
@@ -354,6 +408,9 @@ export const products = [
   },
   {
     slug: "native-integrations",
+    capability: "SIMULATED" as Capability,
+    capabilityNote:
+      "The catalog is a local simulation. No external account or API is connected.",
     name: "Native integrations",
     short: "A connected stack, demonstrated locally.",
     icon: Wallet,
@@ -378,6 +435,9 @@ export const products = [
   },
   {
     slug: "implementation",
+    capability: "ROADMAP" as Capability,
+    capabilityNote:
+      "Guided onboarding is a founder-led service during the pilot, not a productized flow.",
     name: "Implementation",
     short: "From kickoff to first close, guided.",
     icon: Rocket,

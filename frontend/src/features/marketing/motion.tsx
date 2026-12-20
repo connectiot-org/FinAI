@@ -45,7 +45,8 @@ export function Reveal({
     props: {
       ...child.props,
       "data-reveal": key,
-      className: `${(child.props as { className?: string }).className ?? ""} reveal-item`.trim(),
+      className:
+        `${(child.props as { className?: string }).className ?? ""} reveal-item`.trim(),
       style: {
         ...((child.props as { style?: CSSProperties }).style ?? {}),
         "--reveal-delay": `${delay}ms`,

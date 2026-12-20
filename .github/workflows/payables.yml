@@ -92,4 +92,9 @@ jobs:
       - name: Stop owned test database
         if: always()
         working-directory: backend
-        run: docker compose stop db
+        run: |
+          if [ ! -f .env ]; then
+            echo "No local database was initialized (npm install or db:init failed earlier); nothing to stop."
+            exit 0
+          fi
+          docker compose stop db

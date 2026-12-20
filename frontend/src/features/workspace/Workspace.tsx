@@ -62,6 +62,7 @@ function WorkspaceBody() {
         <NavLink to="/workspace/payables/invoices">Supplier invoices</NavLink>
         <NavLink to="/workspace/checklist">Monthly checklist</NavLink>
         <NavLink to="/workspace/subscriptions">Subscriptions</NavLink>
+        <NavLink to="/workspace/security">Account security</NavLink>
         {c.entities.some((e) => e.canImport) && (
           <NavLink to="/workspace/imports">Imports</NavLink>
         )}

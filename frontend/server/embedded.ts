@@ -37,7 +37,8 @@ export function createEmbeddedHandler(options: {
   // ServerResponse finish accounting (ERR_INTERNAL_ASSERTION on Node 24.23 and
   // the process dies mid-request); a loopback socket keeps every HTTP message
   // owned by Node's normal server path on every supported runtime.
-  let loopback: { server: import("node:http").Server; port: number } | undefined;
+  let loopback:
+    { server: import("node:http").Server; port: number } | undefined;
   const ensureLoopback = async (app: App) => {
     if (loopback) return loopback;
     const server = createServer(app.getHttpAdapter().getInstance());
@@ -103,7 +104,7 @@ export function createEmbeddedHandler(options: {
     const incoming = new URL(req.url || "/", origin);
     const route = incoming.searchParams.get("route") || "";
     if (
-      !/^(api\/v1(?:\/[a-zA-Z0-9-]+)*|auth\/(login|logout|session|google(?:\/challenge)?))$/.test(
+      !/^(api\/v1(?:\/[a-zA-Z0-9-]+)*|auth\/(login(?:\/mfa)?|logout|session|google(?:\/challenge)?|mfa\/(?:enroll|enable|disable|status)))$/.test(
         route,
       )
     )

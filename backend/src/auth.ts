@@ -11,6 +11,13 @@ import { z } from "zod";
 import type { PrismaClient } from "@prisma/client";
 import { ApiError } from "./errors";
 import { parse, uuid } from "./validation";
+import {
+  generateRecoveryCodes,
+  generateTotpSecret,
+  otpauthUri,
+  recoveryHash,
+  verifyTotp,
+} from "./mfa";
 export const digest = (value: string) =>
   createHash("sha256").update(value).digest("hex");
 export const equal = (a: string, b: string) => {
@@ -153,6 +160,8 @@ export class Auth {
     });
     if (!account || account.disabled) throw denied();
     const organisationId = await this.resolveOrganisationId(input.organisationId);
+    if (account.mfaEnabledAt)
+      return this.issueMfaChallenge(res, account, organisationId);
     await this.issueSession(req, res, account, organisationId, true);
   }
   async limit(key: string, maximum: number, seconds: number) {
@@ -231,6 +240,8 @@ export class Auth {
       : (await argon2.hash(input.password, passwordOptions), false);
     if (!valid || !account || account.disabled) throw denied();
     const organisationId = await this.resolveOrganisationId(input.organisationId);
+    if (account.mfaEnabledAt)
+      return this.issueMfaChallenge(res, account, organisationId);
     await this.issueSession(req, res, account, organisationId);
   }
   private async resolveOrganisationId(identifier: string) {
@@ -325,6 +336,241 @@ export class Auth {
     const value = req.headers["x-csrf-token"];
     if (typeof value !== "string" || !equal(digest(value), session.csrfHash))
       throw new ApiError(403, "FORBIDDEN", "Invalid CSRF token.");
+  }
+  // ---- Multi-factor authentication (DDR F-10) ----
+  // A login for an MFA-enabled account never issues a session directly: it
+  // returns a single-use challenge token (stored hashed, short-lived and
+  // bound to the account's current password hash so a reset invalidates
+  // pending challenges). The client completes /auth/login/mfa with a TOTP
+  // code or a one-time recovery code.
+  private async issueMfaChallenge(
+    res: Response,
+    account: { userId: string; passwordHash: string },
+    organisationId: string,
+    _clearGoogle = false,
+  ) {
+    const token = randomBytes(32).toString("hex");
+    await this.db.mfaChallenge.create({
+      data: {
+        tokenHash: digest(token),
+        userId: account.userId,
+        organisationId,
+        accountHash: digest(account.passwordHash),
+        expiresAt: new Date(Date.now() + 5 * 60000),
+      },
+    });
+    // No session cookie and no CSRF token: nothing is issued until the
+    // second factor is proven.
+    res.json({ mfaRequired: true, challengeToken: token });
+  }
+  async completeMfa(req: Request, res: Response) {
+    const input = parse(
+      z.strictObject({
+        challengeToken: z.string().length(64),
+        code: z.string().regex(/^\d{6}$/).optional(),
+        recoveryCode: z
+          .string()
+          .regex(/^[a-z2-7]{5}-[a-z2-7]{5}$/i)
+          .optional(),
+      }),
+      req.body,
+    );
+    if (!input.code && !input.recoveryCode)
+      throw new ApiError(400, "INVALID", "Enter a code or a recovery code.");
+    const tokenHash = digest(input.challengeToken);
+    // Rate-limit the challenge itself, not just the account, so a stolen
+    // challenge token cannot be brute-forced.
+    await this.limit(`mfa-challenge:${tokenHash}`, 10, 900);
+    const challenge = await this.db.mfaChallenge.findUnique({
+      where: { tokenHash },
+    });
+    if (
+      !challenge ||
+      challenge.consumedAt ||
+      challenge.expiresAt.getTime() <= Date.now()
+    )
+      throw denied();
+    await this.limit(`mfa-account:${challenge.userId}`, 20, 900);
+    const account = await this.db.account.findUnique({
+      where: { userId: challenge.userId },
+    });
+    if (
+      !account ||
+      account.disabled ||
+      !account.mfaEnabledAt ||
+      !account.mfaSecret ||
+      // A password reset between the two steps kills the challenge.
+      account.passwordHash.length === 0 ||
+      digest(account.passwordHash) !== challenge.accountHash
+    )
+      throw denied();
+    const secret = account.mfaSecret;
+    try {
+      if (input.recoveryCode) {
+        const hash = recoveryHash(input.recoveryCode);
+        // Consume the recovery code and the challenge inside one transaction,
+        // so a code can never be spent twice, and only the spent hash is
+        // removed from the account's remaining recovery codes.
+        const remaining = account.mfaRecoveryHashes.filter(
+          (existing) => existing !== hash,
+        );
+        await this.db.$transaction(async (tx) => {
+          const claimed = await tx.mfaChallenge.updateMany({
+            where: { tokenHash, consumedAt: null },
+            data: { consumedAt: new Date() },
+          });
+          if (claimed.count !== 1) throw denied();
+          const spent = await tx.account.updateMany({
+            where: {
+              userId: account.userId,
+              mfaRecoveryHashes: { has: hash },
+            },
+            data: { mfaRecoveryHashes: { set: remaining } },
+          });
+          if (spent.count !== 1) throw denied();
+        });
+      } else {
+        const verdict = verifyTotp(secret, input.code!, {
+          lastCounter: account.mfaLastCounter,
+        });
+        if (!verdict.valid) throw denied();
+        await this.db.$transaction(async (tx) => {
+          const claimed = await tx.mfaChallenge.updateMany({
+            where: { tokenHash, consumedAt: null },
+            data: { consumedAt: new Date() },
+          });
+          if (claimed.count !== 1) throw denied();
+          await tx.account.update({
+            where: { userId: account.userId },
+            data: { mfaLastCounter: BigInt(verdict.counter!) },
+          });
+        });
+      }
+    } catch {
+      throw denied();
+    }
+    await this.issueSession(
+      req,
+      res,
+      account,
+      challenge.organisationId,
+      true,
+    );
+  }
+  /** Start enrollment for the signed-in account; returns the shared secret. */
+  async mfaEnroll(req: Request, res: Response, identity: { userId: string }) {
+    const input = parse(
+      z.strictObject({
+        password: z.string().min(1).max(1024),
+      }),
+      req.body,
+    );
+    await this.limit(`mfa-enroll:${identity.userId}`, 10, 900);
+    const account = await this.db.account.findUnique({
+      where: { userId: identity.userId },
+    });
+    if (!account || account.disabled) throw denied();
+    // Replacing the secret of an already enabled account before the user
+    // confirms a working code would risk locking them out, so re-enrollment
+    // goes through disable + enroll instead.
+    if (account.mfaEnabledAt)
+      throw new ApiError(
+        409,
+        "MFA_ALREADY_ENABLED",
+        "Multi-factor authentication is already enabled. Disable it first to change devices.",
+      );
+    // The password is the step-up check protecting enrollment.
+    const valid = await argon2.verify(account.passwordHash, input.password);
+    if (!valid) throw denied();
+    const secret = generateTotpSecret();
+    await this.db.account.update({
+      where: { userId: account.userId },
+      data: { mfaSecret: secret },
+    });
+    res.json({
+      secret,
+      otpauth: otpauthUri(account.username, secret),
+      enabled: account.mfaEnabledAt !== null,
+    });
+  }
+  /** Confirm enrollment with a working code; generates recovery codes. */
+  async mfaEnable(req: Request, res: Response, identity: { userId: string }) {
+    const input = parse(
+      z.strictObject({
+        code: z.string().regex(/^\d{6}$/),
+      }),
+      req.body,
+    );
+    await this.limit(`mfa-enable:${identity.userId}`, 10, 900);
+    const account = await this.db.account.findUnique({
+      where: { userId: identity.userId },
+    });
+    if (!account || account.disabled || !account.mfaSecret) throw denied();
+    const verdict = verifyTotp(account.mfaSecret, input.code, {
+      lastCounter: account.mfaLastCounter,
+    });
+    if (!verdict.valid) throw denied();
+    const { codes, hashes } = generateRecoveryCodes();
+    await this.db.account.update({
+      where: { userId: account.userId },
+      data: {
+        mfaEnabledAt: new Date(),
+        mfaRecoveryHashes: hashes,
+        mfaLastCounter: BigInt(verdict.counter!),
+      },
+    });
+    res.json({ enabled: true, recoveryCodes: codes });
+  }
+  /** Turn MFA off; requires the password and a current code. */
+  async mfaDisable(req: Request, res: Response, identity: { userId: string }) {
+    const input = parse(
+      z.strictObject({
+        password: z.string().min(1).max(1024),
+        code: z.string().regex(/^\d{6}$/),
+      }),
+      req.body,
+    );
+    await this.limit(`mfa-disable:${identity.userId}`, 10, 900);
+    const account = await this.db.account.findUnique({
+      where: { userId: identity.userId },
+    });
+    if (!account || account.disabled || !account.mfaEnabledAt) throw denied();
+    const valid = await argon2.verify(account.passwordHash, input.password);
+    if (!valid) throw denied();
+    const verdict = verifyTotp(account.mfaSecret!, input.code, {
+      lastCounter: account.mfaLastCounter,
+    });
+    if (!verdict.valid) throw denied();
+    await this.db.account.update({
+      where: { userId: account.userId },
+      data: {
+        mfaSecret: null,
+        mfaEnabledAt: null,
+        mfaRecoveryHashes: { set: [] },
+        mfaLastCounter: null,
+      },
+    });
+    // Pending challenges for this account are void the moment MFA is off.
+    await this.db.mfaChallenge.deleteMany({
+      where: { userId: account.userId },
+    });
+    res.json({ enabled: false });
+  }
+  /** Current MFA state for the signed-in account. */
+  async mfaStatus(res: Response, identity: { userId: string }) {
+    const account = await this.db.account.findUnique({
+      where: { userId: identity.userId },
+      select: {
+        mfaEnabledAt: true,
+        mfaRecoveryHashes: true,
+        username: true,
+      },
+    });
+    if (!account) throw denied();
+    res.json({
+      enabled: account.mfaEnabledAt !== null,
+      remainingRecoveryCodes: account.mfaRecoveryHashes.length,
+    });
   }
   async logout(req: Request, res: Response) {
     await this.db.session.deleteMany({

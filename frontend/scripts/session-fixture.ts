@@ -351,6 +351,17 @@ process.on("message", async (command) => {
       });
     else if (command === "expire")
       await db.session.deleteMany({ where: { userId } });
+    else if (command === "mfaOff")
+      // Browser-test cleanup: leave the synthetic account single-factor.
+      await db.account.update({
+        where: { userId },
+        data: {
+          mfaSecret: null,
+          mfaEnabledAt: null,
+          mfaRecoveryHashes: { set: [] },
+          mfaLastCounter: null,
+        },
+      });
     process.send?.({ command, ok: true });
   } catch {
     process.send?.({ command, ok: false });

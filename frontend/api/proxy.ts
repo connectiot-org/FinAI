@@ -104,7 +104,7 @@ export default async function proxy(req: ProxyRequest, res: ServerResponse) {
   const incoming = new URL(req.url || "/", publicOrigin);
   const route = incoming.searchParams.get("route") || "";
   if (
-    !/^(api\/v1(?:\/[a-zA-Z0-9-]+)*|auth\/(login|logout|session|google(?:\/challenge)?))$/.test(
+    !/^(api\/v1(?:\/[a-zA-Z0-9-]+)*|auth\/(login(?:\/mfa)?|logout|session|google(?:\/challenge)?|mfa\/(?:enroll|enable|disable|status)))$/.test(
       route,
     )
   )

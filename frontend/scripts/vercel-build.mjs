@@ -8,7 +8,6 @@ import {
   rmSync,
   readdirSync,
   lstatSync,
-  readFileSync,
 } from "node:fs";
 import { resolve } from "node:path";
 import { verifyBundleCredentials } from "./bundle-credential-guard.mjs";

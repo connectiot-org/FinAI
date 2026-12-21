@@ -536,6 +536,14 @@ export function ProductPage() {
           </span>
           <h1>{product.title}</h1>
           <p>{product.description}</p>
+          <p className="marketing-capability">
+            <span
+              className={`marketing-capability-badge marketing-capability-${product.capability.toLowerCase()}`}
+            >
+              {product.capability}
+            </span>
+            <span>{product.capabilityNote}</span>
+          </p>
           <Link className="marketing-button dark" to={DEMO_REQUEST_PATH}>
             Request a demo to try this workflow
             <ArrowRight size={15} />
@@ -545,7 +553,11 @@ export function ProductPage() {
           </span>
         </section>
         <div className="marketing-product-page-preview">
-          <ProductPreview view={view} onViewChange={setView} />
+          <ProductPreview
+            view={view}
+            onViewChange={setView}
+            capability={product.capability}
+          />
         </div>
       </div>
       <section className="marketing-section marketing-benefits">

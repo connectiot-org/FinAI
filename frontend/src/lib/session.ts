@@ -2,6 +2,12 @@ import { z } from "zod";
 export const sessionSchema = z.strictObject({
   csrfToken: z.string().regex(/^[a-f0-9]{64}$/),
 });
+// A login for an MFA-enabled account returns a second-factor challenge
+// instead of a session: nothing is issued until /auth/login/mfa succeeds.
+export const mfaChallengeSchema = z.strictObject({
+  mfaRequired: z.literal(true),
+  challengeToken: z.string().regex(/^[a-f0-9]{64}$/),
+});
 export const logoutSchema = z.strictObject({ status: z.literal("signed-out") });
 export const paidAccessMessage =
   "An active paid subscription is required. Contact your administrator to activate or renew access.";

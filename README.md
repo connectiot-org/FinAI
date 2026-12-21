@@ -13,6 +13,7 @@ Start with the [repository and file guide](docs/repository-guide.md) for every f
 | `/development/payables/invoices` | Compatibility redirect chain into the invoice entry above | Same boundary as the entry it resolves to |
 | `/workspace/payables/invoices` | Real company invoice workflow | Configured API/database, provisioned session/AP grants and private scanner |
 | `/workspace/assistant/records` | Authorized financial facts and proposed invoice actions requiring confirmation | Session, authorized sources and approved model/provider settings |
+| `/workspace/security` | Per-account TOTP multi-factor enrollment, recovery codes and disable (password step-up) | Session |
 | `/demo/assistant` or `/assistant` | Separate public general model chat; cannot access company records | Server-only OpenRouter configuration |
 | `/sample` | Existing Northstar accounting/banking/reporting sample | Browser-only fictional data |
 

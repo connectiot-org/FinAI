@@ -1,0 +1,32 @@
+# CODEOWNERS (DDR F-03)
+#
+# Reviews are requested automatically for the areas that carry the highest
+# correctness and security risk. This file only takes effect once the owner
+# enables ruleset/branch protection on main (see
+# docs/remediation/OWNER_ACTIONS.md).
+
+# The default owner for everything in the repository.
+*                               @connectiot-org
+
+# Financial workflow correctness: supplier invoices, approvals, exports.
+/backend/src/payables/           @connectiot-org
+/backend/prisma/                @connectiot-org
+
+# Identity, sessions, MFA and tenant isolation.
+/backend/src/auth.ts            @connectiot-org
+/backend/src/mfa.ts             @connectiot-org
+/backend/src/workspace/         @connectiot-org
+
+# Deployment configuration and the private server runtime packaging.
+/vercel.json                    @connectiot-org
+/frontend/vercel.json           @connectiot-org
+/frontend/api/                  @connectiot-org
+/frontend/server/               @connectiot-org
+/frontend/scripts/vercel-build.mjs @connectiot-org
+
+# CI must stay green and reproducible.
+/.github/workflows/             @connectiot-org
+/frontend/package.json          @connectiot-org
+/frontend/package-lock.json    @connectiot-org
+/backend/package.json          @connectiot-org
+/backend/package-lock.json     @connectiot-org

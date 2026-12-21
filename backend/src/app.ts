@@ -492,6 +492,18 @@ export async function createApplication(
           await auth.login(req, res);
           return;
         }
+        // Second factor: the client completes a password/Google login that
+        // returned {mfaRequired, challengeToken} with a TOTP code or a
+        // one-time recovery code before any session exists.
+        if (req.path === "/auth/login/mfa" && req.method === "POST") {
+          await auth.limit(
+            `mfa-ip:${req.headers["x-finai-client-ip"] || "unknown"}`,
+            30,
+            900,
+          );
+          await auth.completeMfa(req, res);
+          return;
+        }
         const session = await auth.session(req);
         if (!["GET", "HEAD"].includes(req.method)) {
           auth.csrf(req, session);
@@ -503,6 +515,24 @@ export async function createApplication(
         }
         if (req.path === "/auth/logout" && req.method === "POST") {
           await auth.logout(req, res);
+          return;
+        }
+        // Account MFA management for the signed-in user (enrollment needs
+        // the password as a step-up check; disable needs password + code).
+        if (req.path === "/auth/mfa/enroll" && req.method === "POST") {
+          await auth.mfaEnroll(req, res, { userId: session.userId });
+          return;
+        }
+        if (req.path === "/auth/mfa/enable" && req.method === "POST") {
+          await auth.mfaEnable(req, res, { userId: session.userId });
+          return;
+        }
+        if (req.path === "/auth/mfa/disable" && req.method === "POST") {
+          await auth.mfaDisable(req, res, { userId: session.userId });
+          return;
+        }
+        if (req.path === "/auth/mfa/status" && req.method === "GET") {
+          await auth.mfaStatus(res, { userId: session.userId });
           return;
         }
         req.sessionHash = digest(auth.token(req));

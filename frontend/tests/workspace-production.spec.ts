@@ -1,5 +1,6 @@
 import { test, expect } from "@playwright/test";
 import { spawn, type ChildProcess } from "node:child_process";
+import { createHmac } from "node:crypto";
 let fixture: ChildProcess,
   info: { origin: string; organisationId: string; entityId: string };
 async function action(command: string) {
@@ -269,4 +270,106 @@ test("real private workspace: single session, imported snapshots, saved tasks/su
   ).toHaveCount(0);
   expect(await page.evaluate(() => Object.keys(localStorage))).toEqual([]);
   expect(errors).toEqual([]);
+});
+
+// ---- Multi-factor authentication (DDR F-10) ----
+// The TOTP primitive is reproduced inline (base32 + HMAC-SHA-1) so the
+// browser suite stays independent of the backend's dist bundle.
+function hotp(secret: string, counter: number) {
+  let bits = 0,
+    buffer = 0;
+  const bytes: number[] = [];
+  for (const character of secret) {
+    buffer =
+      (buffer << 5) | "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567".indexOf(character);
+    bits += 5;
+    if (bits >= 8) {
+      bytes.push((buffer >>> (bits - 8)) & 0xff);
+      bits -= 8;
+    }
+  }
+  const counterBytes = Buffer.alloc(8);
+  counterBytes.writeUInt32BE(Math.floor(counter / 0x100000000), 0);
+  counterBytes.writeUInt32BE(counter % 0x100000000, 4);
+  const digest = createHmac("sha1", Buffer.from(bytes))
+    .update(counterBytes)
+    .digest();
+  const offset = digest[digest.length - 1] & 0x0f;
+  const binary =
+    ((digest[offset] & 0x7f) << 24) |
+    (digest[offset + 1] << 16) |
+    (digest[offset + 2] << 8) |
+    digest[offset + 3];
+  return String(binary % 10 ** 6).padStart(6, "0");
+}
+const presentCounter = () => Math.floor(Date.now() / 1000 / 30);
+test("TOTP multi-factor sign-in challenge on the production workspace", async ({
+  page,
+}) => {
+  try {
+    await page.goto(info.origin + "/workspace/security");
+    await expect(
+      page.getByRole("heading", { name: "Sign in to your finance workspace" }),
+    ).toBeVisible();
+    await page.getByLabel("Account name").fill("browser-test");
+    await page.getByLabel("Organisation ID").fill(info.organisationId);
+    await page
+      .getByLabel("Password", { exact: true })
+      .fill("synthetic-browser-password");
+    await page.getByRole("button", { name: "Sign in", exact: true }).click();
+    await expect(
+      page.getByRole("heading", { name: "Account security" }),
+    ).toBeVisible();
+    // Enrollment: password step-up, secret shown once, then a working code.
+    await page
+      .getByLabel("Password", { exact: true })
+      .fill("synthetic-browser-password");
+    await page.getByRole("button", { name: "Start enrollment" }).click();
+    const secret = (await page.locator("code").first().textContent())!.replace(
+      /[^A-Z2-7]/g,
+      "",
+    );
+    expect(secret).toMatch(/^[A-Z2-7]{32}$/);
+    await page
+      .getByLabel("Authenticator code")
+      .fill(hotp(secret, presentCounter()));
+    await page.getByRole("button", { name: "Confirm and enable" }).click();
+    await expect(
+      page.getByText("Multi-factor authentication is enabled"),
+    ).toBeVisible();
+    await expect(page.getByRole("listitem")).toHaveCount(10);
+    // Sign out: the password alone must no longer be enough.
+    await page.getByRole("button", { name: "Sign out", exact: true }).click();
+    await expect(
+      page.getByRole("heading", { name: "Sign in to your finance workspace" }),
+    ).toBeVisible();
+    await page.getByLabel("Account name").fill("browser-test");
+    await page.getByLabel("Organisation ID").fill(info.organisationId);
+    await page
+      .getByLabel("Password", { exact: true })
+      .fill("synthetic-browser-password");
+    await page.getByRole("button", { name: "Sign in", exact: true }).click();
+    await expect(
+      page.getByText("multi-factor authentication", { exact: false }),
+    ).toBeVisible();
+    // A wrong code is refused without consuming the challenge.
+    await page.getByLabel("Authenticator code").fill("000000");
+    await page.getByRole("button", { name: "Verify and sign in" }).click();
+    await expect(page.getByRole("alert")).toContainText("Sign-in failed");
+    // The valid code (next counter in the window) completes the sign-in.
+    await page
+      .getByLabel("Authenticator code")
+      .fill(hotp(secret, presentCounter() + 1));
+    await page.getByRole("button", { name: "Verify and sign in" }).click();
+    await expect(
+      page.getByRole("heading", { name: "Account security" }),
+    ).toBeVisible();
+    await expect(
+      page.getByText("Multi-factor authentication is enabled"),
+    ).toBeVisible();
+  } finally {
+    // Always leave the shared synthetic account single-factor for the
+    // other suites, even when an assertion above fails.
+    await action("mfaOff");
+  }
 });

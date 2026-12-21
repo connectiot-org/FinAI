@@ -1735,3 +1735,65 @@
   outline: 2px solid currentColor;
   outline-offset: 2px;
 }
+
+/* Capability truth labels (December 2026 DDR F-06): every product page
+   states plainly whether the workflow is a live pilot, a local demo, a
+   simulation or roadmap, and the preview window carries the same status. */
+.marketing-capability {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 560px;
+  font-size: 13px;
+  color: #52525b;
+}
+.marketing-capability-badge,
+.window-chrome > .preview-capability-label {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  padding: 3px 8px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+.marketing-capability-badge {
+  flex: 0 0 auto;
+  border: 1px solid currentColor;
+}
+.window-chrome > .preview-capability-label {
+  font-size: 7px;
+  width: 100px;
+  text-align: right;
+  letter-spacing: 0.06em;
+}
+.marketing-capability-pilot,
+.preview-capability-pilot {
+  color: #166534;
+  background: #f0fdf4;
+}
+.marketing-capability-demo,
+.marketing-capability-simulated,
+.preview-capability-demo,
+.preview-capability-simulated {
+  color: #92400e;
+  background: #fffbeb;
+}
+.marketing-capability-roadmap,
+.preview-capability-roadmap {
+  color: #52525b;
+  background: #f4f4f5;
+}
+.preview-status-inbox {
+  color: #92400e;
+}
+.preview-status-approved {
+  color: #166534;
+}
+.preview-status-paid {
+  color: #1d4ed8;
+}
+.preview-ap-journey {
+  font-size: 11px;
+  color: #52525b;
+  letter-spacing: 0.04em;
+}

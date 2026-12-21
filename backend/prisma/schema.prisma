@@ -104,8 +104,13 @@ model Account {
   username String @unique @db.VarChar(100)
   passwordHash String
   disabled Boolean @default(false)
+  mfaSecret String?
+  mfaEnabledAt DateTime? @db.Timestamptz(3)
+  mfaRecoveryHashes String[] @default([])
+  mfaLastCounter BigInt?
   user User @relation(fields: [userId], references: [id], onDelete: NoAction, onUpdate: NoAction)
   sessions Session[]
+  mfaChallenges MfaChallenge[]
 }
 model Session {
   tokenHash String @id @db.Char(64)
@@ -116,6 +121,16 @@ model Session {
   account Account @relation(fields: [userId], references: [userId], onDelete: Cascade, onUpdate: NoAction)
   organisation Organisation @relation(fields: [organisationId], references: [id], onDelete: NoAction, onUpdate: NoAction)
   @@index([userId])
+  @@index([expiresAt])
+}
+model MfaChallenge {
+  tokenHash String @id @db.Char(64)
+  userId String @db.Uuid
+  organisationId String @db.Uuid
+  accountHash String @db.Char(64)
+  expiresAt DateTime @db.Timestamptz(3)
+  consumedAt DateTime? @db.Timestamptz(3)
+  account Account @relation(fields: [userId], references: [userId], onDelete: Cascade, onUpdate: NoAction)
   @@index([expiresAt])
 }
 model RateLimit {

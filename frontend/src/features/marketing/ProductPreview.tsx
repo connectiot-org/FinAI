@@ -13,6 +13,7 @@ import {
   Receipt,
   Search,
   Sparkles,
+  Wallet,
 } from "lucide-react";
 import { useDemo } from "../../store";
 import {
@@ -24,20 +25,23 @@ import {
 } from "../../demo/selectors";
 import { periods } from "../../demo/seed";
 import { DEMO_REQUEST_PATH } from "./demo";
-import type { PreviewView } from "./content";
+import type { PreviewView, Capability } from "./content";
 const views = [
   { key: "overview", name: "Overview", icon: LayoutDashboard },
   { key: "ledger", name: "General ledger", icon: BookOpen },
   { key: "receivables", name: "Receivables", icon: Receipt },
+  { key: "payables", name: "Payables", icon: Wallet },
   { key: "close", name: "Month-end close", icon: CheckSquare },
   { key: "assistant", name: "FinAI Assistant", icon: Sparkles },
 ] as const;
 export function ProductPreview({
   view,
   onViewChange,
+  capability,
 }: {
   view: PreviewView;
   onViewChange: (v: PreviewView) => void;
+  capability?: Capability;
 }) {
   const s = useDemo(),
     m = metrics(s),
@@ -67,6 +71,7 @@ export function ProductPreview({
           .includes(query.toLowerCase()),
     )
     .slice(0, 5);
+  const bills = s.bills.filter((b) => b.entity === s.entity).slice(0, 6);
   return (
     <div className="product-window">
       <div className="window-chrome">
@@ -76,7 +81,11 @@ export function ProductPreview({
           <i />
         </div>
         <span>finai / northstar-analytics</span>
-        <span className="preview-demo-label">Demo workspace</span>
+        <span
+          className={`preview-capability-label preview-capability-${capability?.toLowerCase() ?? "demo"}`}
+        >
+          {capability ? `${capability} preview` : "Demo workspace"}
+        </span>
       </div>
       <div className="product-window-body">
         <aside className="preview-sidebar">
@@ -291,6 +300,66 @@ export function ProductPreview({
                 <div className="preview-table-bottom">
                   <span>Connected to the local demo ledger</span>
                   <span>Amounts in USD</span>
+                </div>
+              </>
+            ) : view === "payables" ? (
+              <>
+                <div className="preview-table-tools">
+                  <span className="preview-ap-journey">
+                    Inbox → Review → Approve → Export
+                  </span>
+                  <span>
+                    {s.period === "all" ? "Apr – Sep 2026" : s.period}
+                    <ChevronDown size={12} />
+                  </span>
+                </div>
+                <div className="preview-table-scroll">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Supplier bill</th>
+                        <th>Supplier</th>
+                        <th>Status</th>
+                        <th className="numeric">Amount</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {bills.map((b) => (
+                        <tr key={b.id}>
+                          <td>
+                            <Link to={DEMO_REQUEST_PATH}>{b.id}</Link>
+                          </td>
+                          <td>
+                            {s.vendors.find((v) => v.id === b.vendor)?.name}
+                          </td>
+                          <td>
+                            <span
+                              className={`preview-status preview-status-${b.status.toLowerCase()}`}
+                            >
+                              {b.status}
+                            </span>
+                          </td>
+                          <td className="numeric">{money(b.amount)}</td>
+                        </tr>
+                      ))}
+                      {!bills.length && (
+                        <tr>
+                          <td colSpan={4}>
+                            <p className="preview-no-results">
+                              No demo supplier bills in this period.
+                            </p>
+                          </td>
+                        </tr>
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+                <div className="preview-table-bottom">
+                  <span>
+                    Documents quarantine until a clean scan · approvals are
+                    audited
+                  </span>
+                  <span>Amounts in USD (demo data)</span>
                 </div>
               </>
             ) : view === "close" ? (

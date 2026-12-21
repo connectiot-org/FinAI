@@ -33,9 +33,9 @@ const expectations = [
   },
   {
     icon: Sparkles,
-    title: "FinAI Assistant, live",
+    title: "FinAI Assistant walkthrough",
     description:
-      "Watch grounded answers point back to the records behind every number, with explicit approval before any action.",
+      "Watch grounded answers point back to the records behind every number, with explicit approval before any action. Demo answers are deterministic local records; the authenticated assistant is part of the provisioned workspace.",
   },
 ];
 
@@ -48,7 +48,7 @@ const steps = [
   {
     title: "We reach out",
     description:
-      "Our team responds within one business day to schedule a session that fits your calendar.",
+      "Our team will follow up to schedule a session that fits your calendar.",
   },
   {
     title: "See your workflow live",

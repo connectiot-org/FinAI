@@ -4,7 +4,14 @@ import { OperationalSource } from "../features/assistant/OperationalSource";
 import { LedgerSource } from "../features/assistant/LedgerSource";
 import { Imports } from "../features/workspace/Imports";
 import { Administration as WorkspaceAdministration } from "../features/workspace/Administration";
-import { Component, Suspense, lazy, type ComponentType, type ReactNode } from "react";
+import { AccountSecurity } from "../features/workspace/AccountSecurity";
+import {
+  Component,
+  Suspense,
+  lazy,
+  type ComponentType,
+  type ReactNode,
+} from "react";
 import {
   createBrowserRouter,
   type RouteObject,
@@ -295,6 +302,7 @@ const routes: RouteObject[] = [
         ),
       })),
       { path: "administration", element: <WorkspaceAdministration /> },
+      { path: "security", element: <AccountSecurity /> },
       { index: true, element: <Navigate to="/workspace/overview" replace /> },
       { path: "overview", element: <WorkspaceOverview /> },
       {
